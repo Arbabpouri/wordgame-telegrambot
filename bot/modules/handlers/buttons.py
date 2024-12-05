@@ -23,9 +23,6 @@ class TextButtons:
         
         (
             Button.text(text=TextButtonsString.MY_ACCOUNT, resize=True, single_use=True),
-            # Button.text(text=TextButtonsString.WITHDRAW, resize=True, single_use=True),
-        ),
-        (
             Button.text(text=TextButtonsString.DEPOSIT_PANEL, resize=True, single_use=True),
         ),
         (
@@ -77,13 +74,9 @@ class InlineButtonsData:
     # ACC_PAY = "ACC_PAY_"
     # REJECT_PAY = "REJECT_PAY_"
     BACK_TO_ADMIN = "BACK_TO_ADMIN"
-    # ACC_WITHDRAW = "ACC_WITHDRAW_"
-    # REJECT_WITHDRAW = "REJECT_WITHDRAW_"
     # SEND_FACTOR = "SEND_FACTOR"
+    MANAGE_STAGE = "MANAGE_STAGE"
 
-    
-    # acc_withdraw = lambda withdraw_code: f"{InlineButtonsData.ACC_WITHDRAW}{withdraw_code}"
-    # reject_withdraw = lambda withdraw_code: f"{InlineButtonsData.REJECT_WITHDRAW}{withdraw_code}"
     # acc_pay = lambda user_id: f"{InlineButtonsData.ACC_PAY}{user_id}"
     # reject_pay = lambda user_id: f"{InlineButtonsData.REJECT_PAY}{user_id}"
     delete_channel = lambda channel_id: f"{InlineButtonsData.DELETE_CHANNEL}{channel_id}"
@@ -116,6 +109,7 @@ class InlineButtonString:
     # ACC_PAY = "✅ تایید کردن"
     # REJECT_PAY = "❌ رد کردن"
     # SEND_FACTOR = "💳 ارسال رسید"
+    MANAGE_STAGE = "🗂|مدیریت مراحل|🗂"
 
     BACK_TO_ADMIN = "📍 | بازگشت"
 
@@ -137,6 +131,9 @@ class InlineButtons:
         (
             Button.inline(text=InlineButtonString.SEND_PANEL, data=InlineButtonsData.SEND_PANEL),
             Button.inline(text=InlineButtonString.CHANNEL_PANEL, data=InlineButtonsData.CHANNEL_PANEL)
+        ),
+        (
+            Button.inline(text=InlineButtonString.MANAGE_STAGE, data=InlineButtonsData.MANAGE_STAGE),
         ),
         (
             Button.inline(text=InlineButtonString.CHANGE_CONFIGS, data=InlineButtonsData.CHANGE_CONFIGS),
@@ -203,16 +200,6 @@ class InlineButtons:
     #         (
     #             Button.inline(text=InlineButtonString.ACC_PAY, data=InlineButtonsData.acc_pay(user_id)),
     #             Button.inline(text=InlineButtonString.REJECT_PAY, data=InlineButtonsData.reject_pay(user_id))
-    #         ),
-    #     )
-
-
-    # @staticmethod
-    # def acc_reject_withdraw(withdraw_code) -> Tuple[Tuple[Button]]:
-    #     return (
-    #         (
-    #             Button.inline(text=InlineButtonString.ACC_PAY, data=InlineButtonsData.acc_withdraw(withdraw_code)),
-    #             Button.inline(text=InlineButtonString.REJECT_PAY, data=InlineButtonsData.reject_withdraw(withdraw_code))
     #         ),
     #     )
 

@@ -12,22 +12,32 @@ class User(Base):
     __tablename__ = "users"
     user_id: Mapped[int] = mapped_column(unique=True)
     balance: Mapped[int] = mapped_column(default=BotConfig.DEFULT_ENTRY_PRIZE)
+    point: Mapped[int] = mapped_column(default=0)
+    stage: Mapped[int]  = mapped_column(default=0)
     is_admin: Mapped[bool] = mapped_column(default=False)
     is_ban: Mapped[bool] = mapped_column(default=False)
     referral_active: Mapped[bool] = mapped_column(nullable=True, default=None)
     invited_by: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=True, default=None)
     referrals: Mapped[List["User"]] = relationship('User', remote_side='User.id', backref=backref('user_referrals'))
-    # withdraws: Mapped[List["Withdraw"]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
 
-# class Withdraw(Base):
-#     __tablename__ = "withdraws"
-#     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
-#     user: Mapped["User"] = relationship(back_populates="withdraws")
-#     amount: Mapped[int]
-#     wallet: Mapped[str] = mapped_column(String(300))
-#     withdraw_code: Mapped[str] = mapped_column(default=str(uuid4()))
-#     is_check: Mapped[bool] = mapped_column(default=False)
+class Stage(Base):
+    __tablename__ = "stages_table"
+    number: Mapped[int]
+    letters: Mapped[str]
+    stage_words: Mapped[List["Word"]] = relationship("Word", back_populates="stage")
+
+
+class Word(Base):
+    __tablename__ = "words_table"
+    word: Mapped[str]
+    letters: Mapped[int]
+    stage_id: Mapped[int] = mapped_column(ForeignKey("stages_table.id"))
+    stage: Mapped["Stage"] = relationship("Stage", back_populates="stage_words")
+
+
+
+
 
 
 class Channel(Base):

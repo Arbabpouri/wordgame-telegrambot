@@ -303,6 +303,8 @@ class CallBackQueryHandlers(HandlerBase):
                     step_limit[int(event.sender_id)] = step
                     await event.edit(Strings.ENTER_URL)
 
+                
+
                 # case data if (data.startswith(InlineButtonsData.ACC_PAY)):
                 #     user_id = data.replace(InlineButtonsData.ACC_PAY, '')
 
@@ -334,45 +336,6 @@ class CallBackQueryHandlers(HandlerBase):
                 #         except Exception as e:
                 #             print(e)
 
-                # case data if (data.startswith(InlineButtonsData.ACC_WITHDRAW)):
-                #     withdraw_code = data.replace(InlineButtonsData.ACC_WITHDRAW, '')
-                #     with Session(engine) as session:
-                #         withdraw_req = session.query(Withdraw).filter_by(withdraw_code=withdraw_code).first()
-
-                #         if not withdraw_code:
-                #             await event.delete()
-                #             return
-
-                #         try:
-                #             await client.send_message(event.sender_id, Strings.ENTER_TXID)
-                #             await event.answer(Strings.CHECK_PV, alert=True)
-                #             step = Permission(
-                #                 PART=Step.GET_TXID_WITHDRAW, 
-                #                 WITHDRAW_CODE=withdraw_req.withdraw_code,
-                #                 EVENT=event
-                #             )
-                #             step_limit[int(event.sender_id)] = step
-                #         except Exception as e:
-                #             print(e)
-                #             await event.answer(Strings.PLEASE_START_BOT)
-
-                # case data if (data.startswith(InlineButtonsData.REJECT_WITHDRAW)):
-                #     withdraw_code = data.replace(InlineButtonsData.REJECT_WITHDRAW, '')
-
-                #     await event.edit(Strings.REJECTED)
-
-                #     with Session(engine) as session:
-                #         withdraw = session.query(Withdraw).filter_by(withdraw_code=withdraw_code).first()
-                #         if withdraw and not withdraw.is_check:
-                #             withdraw.user.balance += withdraw.amount
-                #             withdraw.is_check = True
-
-                #             try:
-                #                 await client.send_message(PeerUser(int(withdraw.user.user_id)), Strings.PAY_REJECTED)
-                #             except Exception as e:
-                #                 print(e)
-                    
-                #             session.commit()
         
         except Exception as e:
             print(e)
@@ -389,12 +352,12 @@ class NewMessageHandlers(HandlerBase):
             invited_by_user_id = None
 
             # this condition for get referraler user id
-            # if text.startswith("/start "):
+            if text.startswith("/start "):
                 
-            #     invited_by = text.replace("/start ", '')
-            #     text = "/start"
-            #     if invited_by.isnumeric():
-            #         invited_by_user_id = int(invited_by)
+                invited_by = text.replace("/start ", '')
+                text = "/start"
+                if invited_by.isnumeric():
+                    invited_by_user_id = int(invited_by)
 
             if not await add_user(event.sender_id, invited_by_user_id):
                 return
@@ -423,18 +386,6 @@ class NewMessageHandlers(HandlerBase):
                         user = session.query(User).filter_by(user_id=int(event.sender_id)).first()
                         await client.send_message(entity=event.chat_id, message=Strings.my_account(user), buttons=TextButtons.START_MENU, parse_mode='html')
 
-                # case TextButtonsString.WITHDRAW:
-
-                #     with Session(engine) as session:
-                #         user = session.query(User).filter_by(user_id=int(event.sender_id)).first()
-                #         if len(user.user_referrals) < 10:
-                #             await event.reply(Strings.NEED_REFERRAL)
-                #             return
-                        
-                #         step = Permission(PART=Step.GET_WITHDRAW_AMOUNT)
-                #         step_limit[int(event.sender_id)] = step
-                #         await event.reply(Strings.ENTER_AMOUNT)
-
                 case TextButtonsString.DEPOSIT_PANEL:
                     await client.send_message(entity=event.chat_id, message=Strings.SELECT, buttons=TextButtons.DEPOSIT_PLAN)
 
@@ -462,6 +413,7 @@ class NewMessageHandlers(HandlerBase):
         
         except Exception as e:
             print(e)
+
 
     @staticmethod
     async def admin(event: Message) -> None:

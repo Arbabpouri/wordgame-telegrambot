@@ -21,13 +21,14 @@ def main():
 
 
 def check_db() -> None:
-    if os.path.exists('database.db'):
+    if not os.path.exists(r"./database.db"):
         create_table()
         default_data()
 
 if __name__ == '__main__':
 
     try:
+        check_db()
         main()
     except Exception as e:
         print("Error in run boot :", e)
