@@ -8,7 +8,7 @@ class Permission(BaseModel):
     USER_ID: int | None = None
     EVENT: Any | None = None
     AMOUNT: int | None = None
-    WITHDRAW_CODE: str | None = None
+    WORDS: list | None = None
 
 
 @unique
@@ -35,6 +35,8 @@ class Step(IntEnum):
     # GET_WITHDRAW_AMOUNT = 19
     # GET_WALLET = 20
     # GET_TXID_WITHDRAW = 21
+    ADD_STAGE = 22
+
 
 
 step_limit = dict()

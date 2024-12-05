@@ -1,16 +1,18 @@
 # coded with Love by Mohammad Mahdi Arbabpouri
 
 class BotConfig:
-    SESSION_NAME = "BaseTelegramBot"
+    SESSION_NAME = "BadumZamini"
     API_ID = 123
     API_HASH = ""
     BOT_TOKEN = ""
-    BOT_USERNAME = "BaseTelegramBot"  # Without @, example Folabetbot
+    BOT_USERNAME = "BadomZamini_RoBot"  # Without @, example Folabetbot
     DEFULT_ADMINS_USER_ID = {2056493966, }
     CREATOR_USER_ID = 2056493966
     SUPPORT_USERNAME = "Jarrare" # without @, example Jarrae
     REFERRAL_IMAGE_ADDRESS = r"./images/referral.png"
     DEFULT_TRUST_CHANNEL_URL = "t.me/MohammadMahdiArbabpouri" # url form, not username
+    PAGINATION = 20
+    PAGINATION_LIMIT_LINE = 5
     # PAYMNET_CHANNEL = 2200350413
     # WITHDRAW_CHANNEL = 2171828675
     # WITHDRAW_CHANNEL_LOG = 2193416211

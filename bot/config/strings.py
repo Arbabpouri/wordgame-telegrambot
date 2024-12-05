@@ -33,6 +33,7 @@ class Strings:
     SENDING = "📌 درحال ارسال . . ."
     CHANNEL_ALREADY_EXIST = "⚠ این کانال وجود دارد لطفا کانال دیگری را ارسال کنید"
     JOIN_TO_CHANNELS = "⚠ برای فعالیت در ربات باید عضو کانال های زیر بشوید"
+    STAGE_ADDED = "مرحله افزوده شد"
     # GET_PAY = f"💰 لطفا TXID تراکنش یا اسکرین شات ارسال را ارسال کنید و منتظر تایید باشید\n\n{CANCEL}"
     # WAIT_FOR_CHECK = "🔸 لطفا منتظر بمانید تا بررسی شود"
     # PAY_GETED = "📌 مدارک ارسالی شما دریافت شد منتظر پاسخ باشید"
@@ -114,19 +115,9 @@ class Strings:
             f"💰 کاربر عزیز شما زیر مجموعه جدید گرفتید به ایدی <code>{invited_user_id}</code> و مقدار {amount:,} به شما داده شد"
         )
     
-    # @staticmethod
-    # def deposit_request(user_id: int) -> str:
-    #     return f"📍 کاربر با ایدی عددی {user_id} درخواست افزایش موجودی داده است\n{Strings.SELECT}"
-    
-    # @staticmethod
-    # def withdraw_request(user_id: int, amount: int, wallet: str, txid: str | None = None) -> str:
-    #     text  = (
-    #         f"🔢 شناسه عددی کاربر : {user_id}\n"
-    #         f"💳 مقدار : {amount:,}\n"
-    #         f"📜 کیف پول : <code>{wallet}</code>\n"  
-    #     )
-    #     text += f"📩 شناسه پرداخت : {txid}" if txid else ""
-    #     return text
+    @staticmethod
+    def deposit_request(user_id: int) -> str:
+        return f"📍 کاربر با ایدی عددی {user_id} درخواست افزایش موجودی داده است\n{Strings.SELECT}"
     
     # @staticmethod
     # def send_crypto(wallet: str) -> str:
@@ -136,3 +127,9 @@ class Strings:
     #         "💰 سپس لطفا TXID تراکنش یا اسکرین شات ارسال را ارسال کنید و منتظر تایید باشید"
     #     )
     
+    @staticmethod
+    def enter_words(last_stage: int) -> str:
+        return (
+            f"😁 شما درحال ساخت مرحله {last_stage} هستید\n"
+            "لطفا کلمات را دانه دانه ارسال کنید و بعد از اتمام کلمات تایید را بفشارید"
+        )

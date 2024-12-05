@@ -1,7 +1,7 @@
 from telethon import Button
 from typing import List, Tuple, Iterable
 from config import BotConfig
-from ..database import Session, Configs, engine, Channel
+from ..database import Session, Configs, engine, Channel, Stage
 
 # region TextButton
 
@@ -15,6 +15,7 @@ class TextButtonsString:
     # TRON = "🪙|ترون|🪙"
     REFERRAL = "👥|زیر مجموعه گیری|👥"
     BACK_TO_START = "🔙|بازگشت به منو|🔙"
+    ACCEPT = "✔|تایید|✔"
 
 
 class TextButtons:
@@ -43,6 +44,8 @@ class TextButtons:
             Button.text(text=TextButtonsString.BACK_TO_START, resize=True, single_use=True),
         ),
     )
+
+    ACCEPT = Button.text(text=TextButtonsString.ACCEPT, resize=True, single_use=True)
 
 # endregion
 
@@ -75,12 +78,14 @@ class InlineButtonsData:
     # REJECT_PAY = "REJECT_PAY_"
     BACK_TO_ADMIN = "BACK_TO_ADMIN"
     # SEND_FACTOR = "SEND_FACTOR"
-    MANAGE_STAGE = "MANAGE_STAGE"
-
+    ADD_STAGE = "ADD_STAGE"
+    SHOW_STAGES = "SHOW_STAGE_"
     # acc_pay = lambda user_id: f"{InlineButtonsData.ACC_PAY}{user_id}"
     # reject_pay = lambda user_id: f"{InlineButtonsData.REJECT_PAY}{user_id}"
     delete_channel = lambda channel_id: f"{InlineButtonsData.DELETE_CHANNEL}{channel_id}"
     joined_in_channel = lambda user_id: f"{InlineButtonsData.JOINED_IN_CHANNEL}{user_id}"
+    show_stage = lambda stage: f"{InlineButtonsData.SHOW_STAGES}{stage}"
+    show_stages = lambda step = 1: f"{InlineButtonsData.SHOW_STAGES}{step}"
     
 
 class InlineButtonString:
@@ -109,9 +114,14 @@ class InlineButtonString:
     # ACC_PAY = "✅ تایید کردن"
     # REJECT_PAY = "❌ رد کردن"
     # SEND_FACTOR = "💳 ارسال رسید"
-    MANAGE_STAGE = "🗂|مدیریت مراحل|🗂"
+    MANAGE_STAGE = "🗂|نمایش مراحل|🗂"
+    ADD_STAGE = "📂|افزودن مرحله|📝"
+    NEXT_PAGE = "Next"
+    BACK_PAGE = "Back"
 
     BACK_TO_ADMIN = "📍 | بازگشت"
+
+    STAGE_NUMBER = lambda number : f"⁉{number}"
 
 
 class InlineButtons:
@@ -133,7 +143,7 @@ class InlineButtons:
             Button.inline(text=InlineButtonString.CHANNEL_PANEL, data=InlineButtonsData.CHANNEL_PANEL)
         ),
         (
-            Button.inline(text=InlineButtonString.MANAGE_STAGE, data=InlineButtonsData.MANAGE_STAGE),
+            Button.inline(text=InlineButtonString.MANAGE_STAGE, data=InlineButtonsData.show_stages()),
         ),
         (
             Button.inline(text=InlineButtonString.CHANGE_CONFIGS, data=InlineButtonsData.CHANGE_CONFIGS),
@@ -189,6 +199,7 @@ class InlineButtons:
         BACK_TO_ADMIN
     )
 
+
     # SEND_FACTOR = (
     #     Button.inline(text=InlineButtonString.SEND_FACTOR, data=InlineButtonsData.SEND_FACTOR),
     # )
@@ -232,6 +243,46 @@ class InlineButtons:
         return Button.inline(text=InlineButtonString.JOINED_IN_CHANNEL, data=InlineButtonsData.joined_in_channel(user_id))
         
 
+    @staticmethod
+    def show_stages(stages: Iterable[Stage], back_page = 0, next_page = 0) -> list[list[Button]]:
+        
+        buttons = []
+        if stages:
+            row = 0
+            loop_step = BotConfig.PAGINATION_LIMIT_LINE if len(stages) >= BotConfig.PAGINATION_LIMIT_LINE else len(stages)
+
+            for i in range(0, len(stages) + 1, loop_step):
+
+                buttons.insert(row, [])
+                stop = i + BotConfig.PAGINATION_LIMIT_LINE if i + BotConfig.PAGINATION_LIMIT_LINE <= len(stages) else len(stages)
+
+                for j in range(i, stop):
+                    buttons[row].append(
+                        Button.inline(text=InlineButtonString.STAGE_NUMBER(stages[j].id), data=InlineButtonsData.show_stages(j))
+                    )
+
+                row += 1
+            
+        buttons.insert(row, [])
+        if back_page != -1:
+            buttons[row].append(
+                Button.inline(text=InlineButtonString.BACK_PAGE, data=InlineButtonsData.show_stages(back_page))
+            )
+        if next_page != -1:
+            buttons[row].append(
+                Button.inline(text=InlineButtonString.NEXT_PAGE, data=InlineButtonsData.show_stages(next_page))        
+            )
+
+        buttons.append(
+            (
+                Button.inline(text=InlineButtonString.ADD_STAGE, data=InlineButtonsData.ADD_STAGE),
+            )
+        )
+        
+        buttons.append(InlineButtons.BACK_TO_ADMIN)
+        return buttons
+                
+        
 # endregion
 
 # region UrlButton

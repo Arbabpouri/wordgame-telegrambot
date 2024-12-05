@@ -1,5 +1,6 @@
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, Session, backref
 from sqlalchemy import String, ForeignKey, create_engine, Integer, Text
+from sqlalchemy_utils import ChoiceType
 from typing import List
 from config import BotConfig
 
@@ -23,7 +24,6 @@ class User(Base):
 
 class Stage(Base):
     __tablename__ = "stages_table"
-    number: Mapped[int]
     letters: Mapped[str]
     stage_words: Mapped[List["Word"]] = relationship("Word", back_populates="stage")
 
@@ -31,7 +31,6 @@ class Stage(Base):
 class Word(Base):
     __tablename__ = "words_table"
     word: Mapped[str]
-    letters: Mapped[int]
     stage_id: Mapped[int] = mapped_column(ForeignKey("stages_table.id"))
     stage: Mapped["Stage"] = relationship("Stage", back_populates="stage_words")
 

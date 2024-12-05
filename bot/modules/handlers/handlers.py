@@ -1,7 +1,6 @@
 from telethon.custom import Message
 from telethon.events import CallbackQuery
 from telethon.types import PeerChannel, PeerUser, Channel as ChannelInstance
-from telethon.tl.types import InputMediaDice as Dice
 from telethon.errors.rpcerrorlist import FloodWaitError
 from telethon.tl.functions.channels import GetFullChannelRequest, GetParticipantRequest
 from telethon.errors.rpcerrorlist import UserNotParticipantError, ChatAdminRequiredError, ChannelPrivateError
@@ -14,7 +13,7 @@ import logging
 
 from config import Strings, BotConfig
 from .buttons import InlineButtonsData, InlineButtons, TextButtons, TextButtonsString, UrlButtons
-from ..database import User, Channel, Session, engine, Configs
+from ..database import User, Channel, Session, engine, Configs, Stage, Word
 from .app import client
 from .step import Step, step_limit, Permission
 
@@ -303,6 +302,41 @@ class CallBackQueryHandlers(HandlerBase):
                     step_limit[int(event.sender_id)] = step
                     await event.edit(Strings.ENTER_URL)
 
+                case data if str(data).startswith(InlineButtonsData.SHOW_STAGES):
+                    
+                    step = int(str(data).split('_')[-1])
+
+                    with Session(engine) as session:
+                        stages = list(session.query(Stage).filter(Stage.id >= step, Stage.id <= step + BotConfig.PAGINATION).all())
+
+                    next_page = step + BotConfig.PAGINATION if len(stages) > BotConfig.PAGINATION else -1
+                    back_page = step - BotConfig.PAGINATION if step >= BotConfig.PAGINATION + 1 else -1
+
+                    await event.edit(
+                        Strings.SELECT, 
+                        buttons=InlineButtons.show_stages(
+                            stages=stages[: BotConfig.PAGINATION], 
+                            back_page=back_page, 
+                            next_page=next_page
+                        )
+                    )
+
+                case InlineButtonsData.ADD_STAGE:
+                    with Session(engine) as session:
+                        last_stage = session.query(Stage).order_by(Stage.id.desc()).first().id
+                        if not last_stage:
+                            last_stage = 0
+                    
+                    await event.delete()
+
+                    await client.send_message(
+                        event.chat_id,
+                        Strings.enter_words(last_stage),
+                        buttons=TextButtons.ACCEPT
+                    )
+
+                    step = Permission(PART=Step.ADD_STAGE, WORDS=[])
+                    step_limit[int(event.sender_id)] = step
                 
 
                 # case data if (data.startswith(InlineButtonsData.ACC_PAY)):
@@ -731,7 +765,37 @@ class NewMessageGetInformationsHandlers(HandlerBase):
                     
                     else:
                         await event.reply(Strings.ENTER_URL)
-                        
+
+                case Step.ADD_STAGE:
+                    word = str(event.message.message)
+                    if word == TextButtonsString.ACCEPT:
+                        letters = []
+                        words = []
+                        for word in step_limit.get(int(event.sender_id)).WORDS:
+                            word = list(word)
+
+                            if word not in words: 
+                                words.append(word)
+
+                            for letter in word:
+                                [letters.append(letter) for i in range(0, word.count(letter) - letters.count(letter))]
+
+                        with Session(engine) as session:
+                            stage = Stage(letters=str(letters))
+                            step_limit.get(int(event.sender_id)).WORDS = None
+                            words_for_save = []
+                            for word in words:
+                                words_for_save.append(Word(word=str(word), stage=stage))
+                            session.add(stage)
+                            session.add_all(words_for_save)
+                            session.commit()
+                            await event.reply(Strings.STAGE_ADDED, buttons=InlineButtons.ADMIN_PANEL)
+                            del_step(event.sender_id)
+                        return
+                    step_limit.get(int(event.sender_id)).WORDS.append(word)
+                    await event.reply(Strings.ADDED)
+                    
+
                 # case Step.GET_PAY_AMOUNT:
 
                 #     amonut = str(event.message.message)
