@@ -10,18 +10,21 @@ class TextButtonsString:
     # WITHDRAW = "💸| برداشت |💸"
     DEPOSIT_PANEL = "💳|افزایش موجودی|💳"
     RULES = "⚖️|قوانین|⚖️"
-    HELP = "🕵️‍♂️|چطور اعتماد کنم؟|🕵️‍♂️"
+    HELP = "🕵️‍♂️|اموزش|🕵️‍♂️"
     CONTACT_US = "☎️|ارتباط با پشتیبانی|☎️"
     # TRON = "🪙|ترون|🪙"
     REFERRAL = "👥|زیر مجموعه گیری|👥"
     BACK_TO_START = "🔙|بازگشت به منو|🔙"
     ACCEPT = "✔|تایید|✔"
+    GAME = "🎮| بازی |🎮"
 
 
 class TextButtons:
 
     START_MENU = (
-        
+        (
+            Button.text(text=TextButtonsString.GAME, resize=True, single_use=True),
+        ),
         (
             Button.text(text=TextButtonsString.MY_ACCOUNT, resize=True, single_use=True),
             Button.text(text=TextButtonsString.DEPOSIT_PANEL, resize=True, single_use=True),
@@ -81,13 +84,14 @@ class InlineButtonsData:
     ADD_STAGE = "ADD_STAGE"
     SHOW_STAGES = "SHOW_STAGES_"
     SHOW_STAGE = "SHOW_STAGE_"
+    GAME_WITH_BOT = "GAME_WITH_BOT"
     # acc_pay = lambda user_id: f"{InlineButtonsData.ACC_PAY}{user_id}"
     # reject_pay = lambda user_id: f"{InlineButtonsData.REJECT_PAY}{user_id}"
     delete_channel = lambda channel_id: f"{InlineButtonsData.DELETE_CHANNEL}{channel_id}"
     joined_in_channel = lambda user_id: f"{InlineButtonsData.JOINED_IN_CHANNEL}{user_id}"
     show_stage = lambda stage: f"{InlineButtonsData.SHOW_STAGE}{stage}"
     show_stages = lambda step = 1: f"{InlineButtonsData.SHOW_STAGES}{step}"
-    
+
 
 class InlineButtonString:
     BOT_STATS = "👥|امار ربات|👥"
@@ -117,8 +121,9 @@ class InlineButtonString:
     # SEND_FACTOR = "💳 ارسال رسید"
     MANAGE_STAGE = "🗂|نمایش مراحل|🗂"
     ADD_STAGE = "📂|افزودن مرحله|📝"
-    NEXT_PAGE = "Next"
-    BACK_PAGE = "Back"
+    NEXT_PAGE = "بعد⏩"
+    BACK_PAGE = "🔙قبل"
+    GAME_WITH_BOT = "🤖 بازی با ربات"
 
     BACK_TO_ADMIN = "📍 | بازگشت"
 
@@ -200,6 +205,9 @@ class InlineButtons:
         BACK_TO_ADMIN
     )
 
+    GAME_WITH_BOT = (
+        Button.inline(text=InlineButtonString.GAME_WITH_BOT, data=InlineButtonsData.GAME_WITH_BOT),
+    )
 
     # SEND_FACTOR = (
     #     Button.inline(text=InlineButtonString.SEND_FACTOR, data=InlineButtonsData.SEND_FACTOR),
@@ -291,7 +299,9 @@ class InlineButtons:
 
 class UrlButtonString:
     CONTACT_US = "✍🏻| پیام به ادمین |✍🏻"
-    TRUST_CHANNEL = "💰|کانال واریزی ها|💰"
+    TRUST_CHANNEL = "⁉| Support Channel |⁉"
+    GAME_WITH_FRIENDS = "👥 بازی با دوستان"
+    ADD_TO_GROUP = "🔷 اد کردن به گروه"
 
 
 class UrlButtons:
@@ -301,6 +311,15 @@ class UrlButtons:
         (
             Button.url(text=UrlButtonString.CONTACT_US, url=f"t.me/{BotConfig.SUPPORT_USERNAME}"),
         ),
+    )
+
+
+    SELECT_GAME = (
+        InlineButtons.GAME_WITH_BOT,
+        (
+            Button.url(text=UrlButtonString.ADD_TO_GROUP, url=f"https://t.me/{BotConfig.BOT_USERNAME}?startgroup=add"),
+            Button.url(text=UrlButtonString.GAME_WITH_FRIENDS, url=f"https://t.me/{BotConfig.BOT_USERNAME}?startgroup=add"),
+        )
     )
 
     @staticmethod

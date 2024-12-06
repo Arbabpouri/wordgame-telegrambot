@@ -176,6 +176,12 @@ class CallBackQueryHandlers(HandlerBase):
                     await event.delete()
                     await client.send_message(event.chat_id, Strings.START_MENU, buttons=TextButtons.START_MENU)
 
+                case InlineButtonsData.GAME_WITH_BOT:
+                    with Session(engine) as session:
+                        user = session.query(User).filter_by(user_id=int(event.sender_id)).first()
+                        stage = session.query(Stage).filter_by(id=user.stage).first()
+                        await event.edit(Strings.show_stage(stage=stage))
+
                 # case data if (data.startswith(InlineButtonsData.DICE_PLAN)):
                 #     dice_id, amount = data.replace(InlineButtonsData.DICE_PLAN, '').split('_')
 
@@ -337,7 +343,7 @@ class CallBackQueryHandlers(HandlerBase):
                 case InlineButtonsData.ADD_STAGE:
                     with Session(engine) as session:
                         last_stage = session.query(Stage).order_by(Stage.id.desc()).first()
-                        last_stage = last_stage.id if last_stage else 0
+                        last_stage = last_stage.id if last_stage else 1
                     
                     await event.delete()
 
@@ -413,6 +419,9 @@ class NewMessageHandlers(HandlerBase):
                 case "/start":
                     del_step(event.sender_id)
                     await client.send_message(event.chat_id, Strings.START_MENU, buttons=TextButtons.START_MENU)
+
+                case TextButtonsString.GAME:
+                    await event.respond(Strings.SELECT, buttons=UrlButtons.SELECT_GAME)
 
                 case TextButtonsString.RULES:
                     with Session(engine) as session:
@@ -779,10 +788,20 @@ class NewMessageGetInformationsHandlers(HandlerBase):
                         await event.reply(Strings.ENTER_URL)
 
                 case Step.ADD_STAGE:
+
                     word = str(event.message.message)
+
                     if word == TextButtonsString.ACCEPT:
+                        
+                        if not step_limit.get(int(event.sender_id)).WORDS:
+                            
+                            await event.reply(Strings.CANCELED, buttons=TextButtons.START_MENU)
+                            await event.respond(Strings.ADMIN_PANEL, buttons=InlineButtons.ADMIN_PANEL)
+                            return
+
                         letters = []
                         words = []
+
                         for word in step_limit.get(int(event.sender_id)).WORDS:
                             word = list(word)
 
@@ -793,17 +812,21 @@ class NewMessageGetInformationsHandlers(HandlerBase):
                                 [letters.append(letter) for i in range(0, word.count(letter) - letters.count(letter))]
 
                         with Session(engine) as session:
+
                             stage = Stage(letters='-'.join(letters))
                             step_limit.get(int(event.sender_id)).WORDS = None
                             words_for_save = []
+
                             for word in words:
                                 word = ''.join(word)
                                 words_for_save.append(Word(word=str(word), stage=stage))
+
                             session.add(stage)
                             session.add_all(words_for_save)
                             session.commit()
                             await event.reply(Strings.STAGE_ADDED, buttons=InlineButtons.ADMIN_PANEL)
                             del_step(event.sender_id)
+
                         return
                     step_limit.get(int(event.sender_id)).WORDS.append(word)
                     await event.reply(Strings.ADDED)
