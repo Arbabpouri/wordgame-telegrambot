@@ -180,7 +180,7 @@ class CallBackQueryHandlers(HandlerBase):
                     with Session(engine) as session:
                         user = session.query(User).filter_by(user_id=int(event.sender_id)).first()
                         stage = session.query(Stage).filter_by(id=user.stage).first()
-                        await event.edit(Strings.show_stage(stage=stage))
+                        await event.edit(Strings.SELECT, buttons=InlineButtons.show_stages(1, False))
 
                 # case data if (data.startswith(InlineButtonsData.DICE_PLAN)):
                 #     dice_id, amount = data.replace(InlineButtonsData.DICE_PLAN, '').split('_')
@@ -308,27 +308,23 @@ class CallBackQueryHandlers(HandlerBase):
                     step_limit[int(event.sender_id)] = step
                     await event.edit(Strings.ENTER_URL)
 
-                case data if str(data).startswith(InlineButtonsData.SHOW_STAGES):
-                    
+                case data if str(data).startswith(InlineButtonsData.SHOW_STAGES_ADMIN) or str(data).startswith(InlineButtonsData.SHOW_STAGES_USER):
+                    data = str(data)
                     step = int(str(data).split('_')[-1])
 
-                    with Session(engine) as session:
-                        stages = list(session.query(Stage).filter(Stage.id >= step, Stage.id <= step + BotConfig.PAGINATION).all())
-
-                    next_page = step + BotConfig.PAGINATION if len(stages) > BotConfig.PAGINATION else -1
-                    back_page = step - BotConfig.PAGINATION if step >= BotConfig.PAGINATION + 1 else -1
+                    admin_panel = True if str(data).startswith(InlineButtonsData.SHOW_STAGES_ADMIN) else False
 
                     await event.edit(
                         Strings.SELECT, 
-                        buttons=InlineButtons.show_stages(
-                            stages=stages[: BotConfig.PAGINATION], 
-                            back_page=back_page, 
-                            next_page=next_page
-                        )
+                        buttons=InlineButtons.show_stages(step=step, admin_panel=admin_panel)
                     )
 
-                case data if str(data).startswith(InlineButtonsData.SHOW_STAGE):
+                case data if str(data).startswith(InlineButtonsData.SHOW_STAGE_ADMIN) or str(data).startswith(InlineButtonsData.SHOW_STAGE_USER):
+                    
+                    data = str(data)
                     stage_id = int(str(data).split("_")[-1])
+
+                    admin_panel = True if str(data).startswith(InlineButtonsData.SHOW_STAGE_ADMIN) else False
 
                     with Session(engine) as session:
                         stage = session.query(Stage).filter_by(id=stage_id).first()
@@ -336,9 +332,9 @@ class CallBackQueryHandlers(HandlerBase):
                             await event.answer(Strings.NOT_FOUND)
                             return
                         
-                        text = Strings.show_stage(stage, admin_panel=True)
+                        text = Strings.show_stage(stage, admin_panel=admin_panel)
                     
-                    await event.edit(text, buttons=InlineButtons.BACK_TO_ADMIN)
+                    await event.edit(text, buttons=InlineButtons.BACK_TO_ADMIN if admin_panel else None)
                         
                 case InlineButtonsData.ADD_STAGE:
                     with Session(engine) as session:

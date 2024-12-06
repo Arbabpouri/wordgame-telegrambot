@@ -1,5 +1,5 @@
 from telethon import Button
-from typing import List, Tuple, Iterable
+from typing import List, Tuple, Iterable, Optional
 from config import BotConfig
 from ..database import Session, Configs, engine, Channel, Stage
 
@@ -82,15 +82,20 @@ class InlineButtonsData:
     BACK_TO_ADMIN = "BACK_TO_ADMIN"
     # SEND_FACTOR = "SEND_FACTOR"
     ADD_STAGE = "ADD_STAGE"
-    SHOW_STAGES = "SHOW_STAGES_"
-    SHOW_STAGE = "SHOW_STAGE_"
-    GAME_WITH_BOT = "GAME_WITH_BOT"
+    SHOW_STAGES_ADMIN = "SHOW_STAGES_ADMIN_"
+    SHOW_STAGE_ADMIN = "SHOW_STAGE_ADMIN_"
+    SHOW_STAGES_USER = "SHOW_STAGES_USER_"
+    SHOW_STAGE_USER = "SHOW_STAGE_USER_"
+
+    GAME_WITH_BOT = "GAME_WITH_BOT_"
     # acc_pay = lambda user_id: f"{InlineButtonsData.ACC_PAY}{user_id}"
     # reject_pay = lambda user_id: f"{InlineButtonsData.REJECT_PAY}{user_id}"
     delete_channel = lambda channel_id: f"{InlineButtonsData.DELETE_CHANNEL}{channel_id}"
     joined_in_channel = lambda user_id: f"{InlineButtonsData.JOINED_IN_CHANNEL}{user_id}"
-    show_stage = lambda stage: f"{InlineButtonsData.SHOW_STAGE}{stage}"
-    show_stages = lambda step = 1: f"{InlineButtonsData.SHOW_STAGES}{step}"
+    show_stage_admin = lambda stage: f"{InlineButtonsData.SHOW_STAGE_ADMIN}{stage}"
+    show_stages_admin = lambda step = 1: f"{InlineButtonsData.SHOW_STAGES_ADMIN}{step}"
+    show_stage_user = lambda stage: f"{InlineButtonsData.SHOW_STAGE_USER}{stage}"
+    show_stages_user = lambda step = 1: f"{InlineButtonsData.SHOW_STAGES_USER}{step}"
 
 
 class InlineButtonString:
@@ -149,7 +154,7 @@ class InlineButtons:
             Button.inline(text=InlineButtonString.CHANNEL_PANEL, data=InlineButtonsData.CHANNEL_PANEL)
         ),
         (
-            Button.inline(text=InlineButtonString.MANAGE_STAGE, data=InlineButtonsData.show_stages()),
+            Button.inline(text=InlineButtonString.MANAGE_STAGE, data=InlineButtonsData.show_stages_admin()),
         ),
         (
             Button.inline(text=InlineButtonString.CHANGE_CONFIGS, data=InlineButtonsData.CHANGE_CONFIGS),
@@ -206,7 +211,7 @@ class InlineButtons:
     )
 
     GAME_WITH_BOT = (
-        Button.inline(text=InlineButtonString.GAME_WITH_BOT, data=InlineButtonsData.GAME_WITH_BOT),
+        Button.inline(text=InlineButtonString.GAME_WITH_BOT, data=InlineButtonsData.show_stages_user()),
     )
 
     # SEND_FACTOR = (
@@ -253,7 +258,16 @@ class InlineButtons:
         
 
     @staticmethod
-    def show_stages(stages: Iterable[Stage], back_page = 0, next_page = 0) -> list[list[Button]]:
+    def show_stages(step: Optional[int] = 1, admin_panel: Optional[bool] = True) -> list[list[Button]]:
+
+        show_stage = InlineButtonsData.show_stage_admin if admin_panel else InlineButtonsData.show_stage_user
+        show_stages = InlineButtonsData.show_stages_admin if admin_panel else InlineButtonsData.show_stages_user
+
+        with Session(engine) as session:
+            stages = list(session.query(Stage).filter(Stage.id >= step, Stage.id <= step + BotConfig.PAGINATION).all())
+        
+        next_page = step + BotConfig.PAGINATION if len(stages) >= BotConfig.PAGINATION else 1
+        stages = stages[: BotConfig.PAGINATION]
         
         buttons = []
         row = 0
@@ -267,28 +281,30 @@ class InlineButtons:
 
                 for j in range(i, stop):
                     buttons[row].append(
-                        Button.inline(text=InlineButtonString.STAGE_NUMBER(stages[j].id), data=InlineButtonsData.show_stage(stages[j].id))
+                        Button.inline(text=InlineButtonString.STAGE_NUMBER(stages[j].id), data=show_stage(stages[j].id))
                     )
 
                 row += 1
             
         buttons.insert(row, [])
-        if back_page != -1:
+        if step != 1:
             buttons[row].append(
-                Button.inline(text=InlineButtonString.BACK_PAGE, data=InlineButtonsData.show_stages(back_page))
+                Button.inline(text=InlineButtonString.BACK_PAGE, data=show_stages(step - BotConfig.PAGINATION))
             )
-        if next_page != -1:
+        if next_page != 1:
             buttons[row].append(
-                Button.inline(text=InlineButtonString.NEXT_PAGE, data=InlineButtonsData.show_stages(next_page))        
+                Button.inline(text=InlineButtonString.NEXT_PAGE, data=show_stages(next_page))        
             )
-
-        buttons.append(
-            (
-                Button.inline(text=InlineButtonString.ADD_STAGE, data=InlineButtonsData.ADD_STAGE),
-            )
-        )
         
-        buttons.append(InlineButtons.BACK_TO_ADMIN)
+        if admin_panel:
+
+            buttons.append(
+                (
+                    Button.inline(text=InlineButtonString.ADD_STAGE, data=InlineButtonsData.ADD_STAGE),
+                )
+            )
+        
+            buttons.append(InlineButtons.BACK_TO_ADMIN)
         return buttons
                 
         
