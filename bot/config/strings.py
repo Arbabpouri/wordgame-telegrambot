@@ -1,5 +1,6 @@
 from typing import Iterable
-from modules.database import User, Configs, Channel
+from modules.database import User, Configs, Channel, Stage, Word
+from random import shuffle
 from .config import BotConfig
 
 
@@ -34,6 +35,7 @@ class Strings:
     CHANNEL_ALREADY_EXIST = "⚠ این کانال وجود دارد لطفا کانال دیگری را ارسال کنید"
     JOIN_TO_CHANNELS = "⚠ برای فعالیت در ربات باید عضو کانال های زیر بشوید"
     STAGE_ADDED = "مرحله افزوده شد"
+    NOT_FOUND = "⁉ چیزی یافت نشد"
     # GET_PAY = f"💰 لطفا TXID تراکنش یا اسکرین شات ارسال را ارسال کنید و منتظر تایید باشید\n\n{CANCEL}"
     # WAIT_FOR_CHECK = "🔸 لطفا منتظر بمانید تا بررسی شود"
     # PAY_GETED = "📌 مدارک ارسالی شما دریافت شد منتظر پاسخ باشید"
@@ -133,3 +135,32 @@ class Strings:
             f"😁 شما درحال ساخت مرحله {last_stage} هستید\n"
             "لطفا کلمات را دانه دانه ارسال کنید و بعد از اتمام کلمات تایید را بفشارید"
         )
+    
+
+    @staticmethod
+    def show_stage(stage: Stage, admin_panel: bool = False) -> str:
+
+        letters = stage.letters
+        letters = letters.split('-')
+        shuffle(letters)
+        letters = '-'.join(letters)
+        
+        words = ""
+        if admin_panel:
+            for i in stage.stage_words:
+                words += i.word + "\n"
+        else:
+            for i in stage.stage_words:
+                words += len(i.word) * " _ " + "\n"
+
+        text = (
+            f"⁉ به مرحله {stage.id} خوش آمدید\n\n"
+            "🔷 حروف :\n"
+            f"{letters}"
+            "\n\n"
+            f"{words}"
+        )
+
+
+
+        return text

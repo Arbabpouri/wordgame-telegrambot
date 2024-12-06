@@ -321,11 +321,23 @@ class CallBackQueryHandlers(HandlerBase):
                         )
                     )
 
+                case data if str(data).startswith(InlineButtonsData.SHOW_STAGE):
+                    stage_id = int(str(data).split("_")[-1])
+
+                    with Session(engine) as session:
+                        stage = session.query(Stage).filter_by(id=stage_id).first()
+                        if not stage:
+                            await event.answer(Strings.NOT_FOUND)
+                            return
+                        
+                        text = Strings.show_stage(stage, admin_panel=True)
+                    
+                    await event.edit(text, buttons=InlineButtons.BACK_TO_ADMIN)
+                        
                 case InlineButtonsData.ADD_STAGE:
                     with Session(engine) as session:
-                        last_stage = session.query(Stage).order_by(Stage.id.desc()).first().id
-                        if not last_stage:
-                            last_stage = 0
+                        last_stage = session.query(Stage).order_by(Stage.id.desc()).first()
+                        last_stage = last_stage.id if last_stage else 0
                     
                     await event.delete()
 
@@ -781,10 +793,11 @@ class NewMessageGetInformationsHandlers(HandlerBase):
                                 [letters.append(letter) for i in range(0, word.count(letter) - letters.count(letter))]
 
                         with Session(engine) as session:
-                            stage = Stage(letters=str(letters))
+                            stage = Stage(letters='-'.join(letters))
                             step_limit.get(int(event.sender_id)).WORDS = None
                             words_for_save = []
                             for word in words:
+                                word = ''.join(word)
                                 words_for_save.append(Word(word=str(word), stage=stage))
                             session.add(stage)
                             session.add_all(words_for_save)

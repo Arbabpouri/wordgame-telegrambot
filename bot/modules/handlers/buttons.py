@@ -79,12 +79,13 @@ class InlineButtonsData:
     BACK_TO_ADMIN = "BACK_TO_ADMIN"
     # SEND_FACTOR = "SEND_FACTOR"
     ADD_STAGE = "ADD_STAGE"
-    SHOW_STAGES = "SHOW_STAGE_"
+    SHOW_STAGES = "SHOW_STAGES_"
+    SHOW_STAGE = "SHOW_STAGE_"
     # acc_pay = lambda user_id: f"{InlineButtonsData.ACC_PAY}{user_id}"
     # reject_pay = lambda user_id: f"{InlineButtonsData.REJECT_PAY}{user_id}"
     delete_channel = lambda channel_id: f"{InlineButtonsData.DELETE_CHANNEL}{channel_id}"
     joined_in_channel = lambda user_id: f"{InlineButtonsData.JOINED_IN_CHANNEL}{user_id}"
-    show_stage = lambda stage: f"{InlineButtonsData.SHOW_STAGES}{stage}"
+    show_stage = lambda stage: f"{InlineButtonsData.SHOW_STAGE}{stage}"
     show_stages = lambda step = 1: f"{InlineButtonsData.SHOW_STAGES}{step}"
     
 
@@ -247,8 +248,8 @@ class InlineButtons:
     def show_stages(stages: Iterable[Stage], back_page = 0, next_page = 0) -> list[list[Button]]:
         
         buttons = []
+        row = 0
         if stages:
-            row = 0
             loop_step = BotConfig.PAGINATION_LIMIT_LINE if len(stages) >= BotConfig.PAGINATION_LIMIT_LINE else len(stages)
 
             for i in range(0, len(stages) + 1, loop_step):
@@ -258,7 +259,7 @@ class InlineButtons:
 
                 for j in range(i, stop):
                     buttons[row].append(
-                        Button.inline(text=InlineButtonString.STAGE_NUMBER(stages[j].id), data=InlineButtonsData.show_stages(j))
+                        Button.inline(text=InlineButtonString.STAGE_NUMBER(stages[j].id), data=InlineButtonsData.show_stage(stages[j].id))
                     )
 
                 row += 1
