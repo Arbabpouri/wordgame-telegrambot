@@ -87,7 +87,8 @@ class InlineButtonsData:
     SHOW_STAGES_USER = "SHOW_STAGES_USER_"
     SHOW_STAGE_USER = "SHOW_STAGE_USER_"
 
-    GAME_WITH_BOT = "GAME_WITH_BOT_"
+    GAME_WITH_BOT = "GAME_WITH_BOT"
+    START_STAGE = "START_STAGE_"
     # acc_pay = lambda user_id: f"{InlineButtonsData.ACC_PAY}{user_id}"
     # reject_pay = lambda user_id: f"{InlineButtonsData.REJECT_PAY}{user_id}"
     delete_channel = lambda channel_id: f"{InlineButtonsData.DELETE_CHANNEL}{channel_id}"
@@ -96,6 +97,7 @@ class InlineButtonsData:
     show_stages_admin = lambda step = 1: f"{InlineButtonsData.SHOW_STAGES_ADMIN}{step}"
     show_stage_user = lambda stage: f"{InlineButtonsData.SHOW_STAGE_USER}{stage}"
     show_stages_user = lambda step = 1: f"{InlineButtonsData.SHOW_STAGES_USER}{step}"
+    start_stage = lambda stage: f"{InlineButtonsData.START_STAGE}{stage}"
 
 
 class InlineButtonString:
@@ -129,8 +131,9 @@ class InlineButtonString:
     NEXT_PAGE = "بعد⏩"
     BACK_PAGE = "🔙قبل"
     GAME_WITH_BOT = "🤖 بازی با ربات"
+    START_STAGE = "‼ شروع مرحله ‼"
 
-    BACK_TO_ADMIN = "📍 | بازگشت"
+    BACK = "📍 | بازگشت"
 
     STAGE_NUMBER = lambda number : f"⁉{number}"
 
@@ -138,7 +141,7 @@ class InlineButtonString:
 class InlineButtons:
 
     BACK_TO_ADMIN = (
-        Button.inline(text=InlineButtonString.BACK_TO_ADMIN, data=InlineButtonsData.BACK_TO_ADMIN),
+        Button.inline(text=InlineButtonString.BACK, data=InlineButtonsData.BACK_TO_ADMIN),
     )
 
     ADMIN_PANEL = (
@@ -212,6 +215,17 @@ class InlineButtons:
 
     GAME_WITH_BOT = (
         Button.inline(text=InlineButtonString.GAME_WITH_BOT, data=InlineButtonsData.show_stages_user()),
+    )
+
+    BACK_TO_STAGES = (
+        Button.inline(text=InlineButtonString.BACK, data=InlineButtonsData.show_stages_user()),
+    )
+
+    start_stage = lambda stage: (
+        (
+            Button.inline(text=InlineButtonString.START_STAGE, data=InlineButtonsData.start_stage(stage)),
+        ), 
+        InlineButtons.BACK_TO_STAGES,
     )
 
     # SEND_FACTOR = (
@@ -306,8 +320,8 @@ class InlineButtons:
         
             buttons.append(InlineButtons.BACK_TO_ADMIN)
         return buttons
-                
-        
+
+
 # endregion
 
 # region UrlButton
