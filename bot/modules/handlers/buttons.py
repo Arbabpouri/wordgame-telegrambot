@@ -81,7 +81,7 @@ class InlineButtonsData:
     # REJECT_PAY = "REJECT_PAY_"
     BACK_TO_ADMIN = "BACK_TO_ADMIN"
     # SEND_FACTOR = "SEND_FACTOR"
-    ADD_STAGE = "ADD_STAGE"
+    ADD_STAGE = "ADD_STAGE_"
     SHOW_STAGES_ADMIN = "SHOW_STAGES_ADMIN_"
     SHOW_STAGE_ADMIN = "SHOW_STAGE_ADMIN_"
     SHOW_STAGES_USER = "SHOW_STAGES_USER_"
@@ -98,6 +98,7 @@ class InlineButtonsData:
     show_stage_user = lambda stage: f"{InlineButtonsData.SHOW_STAGE_USER}{stage}"
     show_stages_user = lambda step = 1: f"{InlineButtonsData.SHOW_STAGES_USER}{step}"
     start_stage = lambda stage: f"{InlineButtonsData.START_STAGE}{stage}"
+    edit_stage = lambda stage_id: f"{InlineButtonsData.ADD_STAGE}{stage_id}"
 
 
 class InlineButtonString:
@@ -132,6 +133,7 @@ class InlineButtonString:
     BACK_PAGE = "🔙قبل"
     GAME_WITH_BOT = "🤖 بازی با ربات"
     START_STAGE = "‼ شروع مرحله ‼"
+    EDIT_STAGE = "🔷 تغییر"
 
     BACK = "📍 | بازگشت"
 
@@ -320,6 +322,14 @@ class InlineButtons:
         
             buttons.append(InlineButtons.BACK_TO_ADMIN)
         return buttons
+
+
+    @staticmethod
+    def show_stage(stage_id: int) -> Tuple[Tuple[Button]]:
+        return (
+            (Button.inline(text=InlineButtonString.EDIT_STAGE, data=InlineButtonsData.edit_stage(stage_id=stage_id)),),
+            InlineButtons.BACK_TO_ADMIN,
+        )
 
 
 # endregion

@@ -9,6 +9,7 @@ class Permission(BaseModel):
     EVENT: Any | None = None
     AMOUNT: int | None = None
     WORDS: list | None = None
+    STAGE_ID: int | None = None
 
 
 @unique
@@ -36,6 +37,7 @@ class Step(IntEnum):
     # GET_WALLET = 20
     # GET_TXID_WITHDRAW = 21
     ADD_STAGE = 22
+    START_STAGE = 23
 
 
 

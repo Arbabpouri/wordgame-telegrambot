@@ -181,9 +181,9 @@ class CallBackQueryHandlers(HandlerBase):
                         await event.edit(Strings.SELECT, buttons=InlineButtons.show_stages(1, False))
 
                 case data if data.startswith(InlineButtonsData.START_STAGE):
+
                     stage_id = int(data.split("_")[-1])
-
-
+                    
 
         except Exception as e:
             print(e)
@@ -204,8 +204,10 @@ class CallBackQueryHandlers(HandlerBase):
                     with Session(engine) as session:
                         users = session.query(User).count()
                         channels = session.query(Channel).count()
+                        stages = session.query(Stage).count()
+                        words = session.query(Word).count()
                     
-                    await event.answer(Strings.bot_stats(users, channels), alert=True)
+                    await event.answer(Strings.bot_stats(users, channels, stages, words), alert=True)
 
                 case InlineButtonsData.ADMIN_SETTING_PANEL:
                     await event.edit(Strings.SELECT, buttons=InlineButtons.ADMIN_SETTING)
@@ -249,7 +251,7 @@ class CallBackQueryHandlers(HandlerBase):
                     step_limit[int(event.sender_id)] = step
                     await event.edit(Strings.ADD_CHANNEL)
 
-                case data if (str(data).startswith(InlineButtonsData.DELETE_CHANNEL)):
+                case data if data.startswith(InlineButtonsData.DELETE_CHANNEL):
                     channel_id = str(data).replace(InlineButtonsData.DELETE_CHANNEL, '')
                     with Session(engine) as session:
                         channel = session.query(Channel).filter_by(channel_id=int(channel_id)).first()
@@ -293,7 +295,7 @@ class CallBackQueryHandlers(HandlerBase):
                     step_limit[int(event.sender_id)] = step
                     await event.edit(Strings.ENTER_URL)
 
-                case data if str(data).startswith(InlineButtonsData.SHOW_STAGES_ADMIN) or str(data).startswith(InlineButtonsData.SHOW_STAGES_USER):
+                case data if data.startswith(InlineButtonsData.SHOW_STAGES_ADMIN) or str(data).startswith(InlineButtonsData.SHOW_STAGES_USER):
                     data = str(data)
                     step = int(str(data).split('_')[-1])
 
@@ -304,7 +306,7 @@ class CallBackQueryHandlers(HandlerBase):
                         buttons=InlineButtons.show_stages(step=step, admin_panel=admin_panel)
                     )
 
-                case data if str(data).startswith(InlineButtonsData.SHOW_STAGE_ADMIN) or str(data).startswith(InlineButtonsData.SHOW_STAGE_USER):
+                case data if data.startswith(InlineButtonsData.SHOW_STAGE_ADMIN) or str(data).startswith(InlineButtonsData.SHOW_STAGE_USER):
                     
                     data = str(data)
                     stage_id = int(str(data).split("_")[-1])
@@ -319,12 +321,18 @@ class CallBackQueryHandlers(HandlerBase):
                         
                         text = Strings.show_stage(stage, admin_panel=admin_panel)
                     
-                    await event.edit(text, buttons=InlineButtons.BACK_TO_ADMIN if admin_panel else InlineButtons.start_stage(stage_id))
+                        await event.edit(text, buttons=InlineButtons.show_stage(stage.id) if admin_panel else InlineButtons.start_stage(stage_id))
                         
-                case InlineButtonsData.ADD_STAGE:
-                    with Session(engine) as session:
-                        last_stage = session.query(Stage).order_by(Stage.id.desc()).first()
-                        last_stage = last_stage.id if last_stage else 1
+                case data if data.startswith(InlineButtonsData.ADD_STAGE):
+
+                    stage_id = data.split("_")[-1]
+
+                    if stage_id:
+                        last_stage = int(stage_id)
+                    else:
+                        with Session(engine) as session:
+                            last_stage = session.query(Stage).order_by(Stage.id.desc()).first()
+                            last_stage = last_stage.id if last_stage else 1
                     
                     await event.delete()
 
@@ -335,9 +343,18 @@ class CallBackQueryHandlers(HandlerBase):
                     )
 
                     step = Permission(PART=Step.ADD_STAGE, WORDS=[])
+
+                    if stage_id:
+                        step.STAGE_ID = int(stage_id)
+
                     step_limit[int(event.sender_id)] = step
                 
-        
+                case data if data.startswith(InlineButtonsData.START_STAGE):
+                    stage_id = int(data.split('_')[-1])
+                    
+                
+
+
         except Exception as e:
             print(e)
 
@@ -684,18 +701,30 @@ class NewMessageGetInformationsHandlers(HandlerBase):
 
                         with Session(engine) as session:
 
-                            stage = Stage(letters='-'.join(letters))
+                            if stage_id := step_limit.get(int(event.sender_id)).STAGE_ID:
+
+                                stage = session.query(Stage).filter_by(id=stage_id).first()
+                                stage.letters = '-'.join(letters)
+                                
+                                for word in stage.stage_words:
+                                    session.delete(word)
+
+                            else:
+
+                                stage = Stage(letters='-'.join(letters))
+                                session.add(stage)
+
                             step_limit.get(int(event.sender_id)).WORDS = None
                             words_for_save = []
 
                             for word in words:
                                 word = ''.join(word)
                                 words_for_save.append(Word(word=str(word), stage=stage))
-
-                            session.add(stage)
+                            
                             session.add_all(words_for_save)
                             session.commit()
                             await event.reply(Strings.STAGE_ADDED, buttons=InlineButtons.ADMIN_PANEL)
+                            await event.reply(Strings.STAGE_ADDED, buttons=TextButtons.START_MENU)
                             del_step(event.sender_id)
 
                         return

@@ -56,10 +56,12 @@ class Strings:
 
 
     @staticmethod
-    def bot_stats(users: int, channels: int) -> str:
+    def bot_stats(users: int, channels: int, stages: int, words: int) -> str:
         return (
             f"🫂 | کاربران : {users}\n"
             f"🔐 | کانال های قفل شده : {channels}\n"
+            f"🎚 | مراحل : {stages}\n"
+            f"📚 | کل کلمات : {words}\n"
         )
     
     @staticmethod
@@ -148,7 +150,7 @@ class Strings:
         words = ""
         if admin_panel:
             for i in stage.stage_words:
-                words += i.word + "\n"
+                words += f"**{i.word}**  \n"
         else:
             for i in stage.stage_words:
                 words += len(i.word) * " _ " + "\n"
