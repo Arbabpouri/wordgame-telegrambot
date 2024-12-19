@@ -7,7 +7,8 @@ from modules.handlers.rules import *
 from modules.database import default_data, create_table
 
 def main():
-    
+
+    client.add_event_handler(callback=CallBackQueryHandlers.cancel, event=CallbackQuery())
     client.add_event_handler(callback=NewMessageHandlers.cancel, event=NewMessage())
     client.add_event_handler(callback=NewMessageGetInformationsHandlers.user, event=NewMessage(func=get_informations_user))
     client.add_event_handler(callback=NewMessageGetInformationsHandlers.admin, event=NewMessage(func=get_informations_admin))

@@ -19,6 +19,7 @@ class User(Base):
     referral_active: Mapped[bool] = mapped_column(nullable=True, default=None)
     invited_by: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=True, default=None)
     referrals: Mapped[List["User"]] = relationship('User', remote_side='User.id', backref=backref('user_referrals'))
+    stage_start: Mapped[List["UserStageStart"]] = relationship("UserStageStart", back_populates="user")
 
 
 class Stage(Base):
@@ -32,6 +33,17 @@ class Word(Base):
     word: Mapped[str]
     stage_id: Mapped[int] = mapped_column(ForeignKey("stages_table.id"))
     stage: Mapped["Stage"] = relationship("Stage", back_populates="stage_words")
+
+
+class UserStageStart(Base):
+    __tablename__ = "user_stage"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    user: Mapped["User"] = relationship("User", back_populates="stage_start")
+    word_id: Mapped[int] = mapped_column(ForeignKey("words_table.id"))
+    word: Mapped["Word"] = relationship("Word")
+    stage_id: Mapped[int] = mapped_column(ForeignKey("stages_table.id"))
+    stage: Mapped["Stage"] = relationship("Stage")
+    is_sayed: Mapped[bool] = mapped_column(default=False)
 
 
 class Channel(Base):

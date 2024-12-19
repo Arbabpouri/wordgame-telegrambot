@@ -12,7 +12,7 @@ import logging
 
 from config import Strings, BotConfig
 from .buttons import InlineButtonsData, InlineButtons, TextButtons, TextButtonsString, UrlButtons
-from ..database import User, Channel, Session, engine, Configs, Stage, Word
+from ..database import User, Channel, Session, engine, Configs, Stage, Word, UserStageStart
 from .app import client
 from .step import Step, step_limit, Permission
 
@@ -150,6 +150,7 @@ class HandlerBase(ABC):
 
 class CallBackQueryHandlers(HandlerBase):
 
+
     @staticmethod
     async def user(event: CallbackQuery.Event) -> None:
 
@@ -187,6 +188,7 @@ class CallBackQueryHandlers(HandlerBase):
 
         except Exception as e:
             print(e)
+
 
     @staticmethod
     async def admin(event: CallbackQuery.Event) -> None:
@@ -351,10 +353,38 @@ class CallBackQueryHandlers(HandlerBase):
                 
                 case data if data.startswith(InlineButtonsData.START_STAGE):
                     stage_id = int(data.split('_')[-1])
-                    
-                
+                    with Session(engine) as session:
+
+                        user = session.query(User).filter_by(user_id=int(event.sender_id)).first()
+
+                        if user.stage < stage_id:
+                            await event.answer(Strings.HIGH_LEVEL)
+                            return
+                        
+                        for word in user.stage_start:
+                            session.delete(word)
+                        
+                        stage = session.query(Stage).filter_by(id=stage_id).first()
+
+                        for word in stage.stage_words:
+                            user_start_stage = UserStageStart(user=user, stage=stage, word=word)
+                            session.add(user_start_stage)
+
+                        session.commit()
+
+                        await event.edit(Strings.show_stage(stage), buttons=InlineButtons.CANCEL)
+                    step = Permission(PART=Step.START_STAGE)
+                    step_limit[int(event.sender_id)] = step
+
+        except Exception as e:
+            print(e)
 
 
+    @staticmethod
+    async def cancel(event: CallbackQuery.Event) -> None:
+        try:
+            if str(event.data.decode()) == InlineButtonsData.CANCEL and del_step(event.sender_id):
+                await event.edit(Strings.CANCELED, buttons=TextButtons.START_MENU)
         except Exception as e:
             print(e)
 
@@ -457,16 +487,31 @@ class NewMessageGetInformationsHandlers(HandlerBase):
 
         try:
         
-            info = step_limit.get(int(event.sender_id))
+            info: Permission = step_limit.get(int(event.sender_id))
 
             if not info:
                 return
             
             # this switch for get information
             
-            # match (info.PART):
-
+            match (info.PART):
                 
+                case Step.START_STAGE:
+                    word = str(event.message.message)
+                    with Session(engine) as session:
+                        user = session.query(User).filter_by(user_id=int(event.sender_id)).first()
+                        for i in user.stage_start:
+                            if word == i.word.word:
+                                i.is_sayed = True
+                                session.commit()
+                                session.refresh(i)
+                                words_sayd = session.query(UserStageStart).filter_by(user=user, is_sayed=True).all()
+                                words_sayd = list(map(lambda word: word.word.word, words_sayd))
+                                await event.reply(Strings.show_stage(i.word.stage, word_sayd=words_sayd))
+                                break
+                        else:
+                            await event.reply(Strings.BAD_WORD)
+                                        
         except Exception as e:
             print(e)
 

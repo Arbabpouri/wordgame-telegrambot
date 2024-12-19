@@ -89,6 +89,7 @@ class InlineButtonsData:
 
     GAME_WITH_BOT = "GAME_WITH_BOT"
     START_STAGE = "START_STAGE_"
+    CANCEL = "CANCEL"
     # acc_pay = lambda user_id: f"{InlineButtonsData.ACC_PAY}{user_id}"
     # reject_pay = lambda user_id: f"{InlineButtonsData.REJECT_PAY}{user_id}"
     delete_channel = lambda channel_id: f"{InlineButtonsData.DELETE_CHANNEL}{channel_id}"
@@ -134,6 +135,7 @@ class InlineButtonString:
     GAME_WITH_BOT = "🤖 بازی با ربات"
     START_STAGE = "‼ شروع مرحله ‼"
     EDIT_STAGE = "🔷 تغییر"
+    CANCEL = "📛 پشیمان شدم 📛"
 
     BACK = "📍 | بازگشت"
 
@@ -221,6 +223,10 @@ class InlineButtons:
 
     BACK_TO_STAGES = (
         Button.inline(text=InlineButtonString.BACK, data=InlineButtonsData.show_stages_user()),
+    )
+
+    CANCEL = (
+        Button.inline(text=InlineButtonString.CANCEL, data=InlineButtonsData.CANCEL)
     )
 
     start_stage = lambda stage: (

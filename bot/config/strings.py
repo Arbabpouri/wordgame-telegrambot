@@ -1,10 +1,12 @@
 from typing import Iterable
-from modules.database import User, Configs, Channel, Stage, Word
+from modules.database import User, Configs, Channel, Stage, Word, UserStageStart
 from random import shuffle
 from .config import BotConfig
 
 
 class Strings:
+    BAD_WORD = "❌ اشتباه است, بیشتر تلاش کن"
+    HIGH_LEVEL = "❌ مرحله بالاست و شما به آن نرسیده اید"
     START_MENU = "🔹 سلام به ربات خوش اومدی, از منوی زیر انتخاب کن :"
     ADMIN_PANEL = "💢 به پنل ادمین خوش آمدید"
     CONTACT_US = "💬 تنها جهت پیگیری برداشتتان پیام دهید👇"
@@ -140,7 +142,7 @@ class Strings:
     
 
     @staticmethod
-    def show_stage(stage: Stage, admin_panel: bool = False) -> str:
+    def show_stage(stage: Stage, admin_panel: bool = False, word_sayd: list[str] | None = None) -> str:
 
         letters = stage.letters
         letters = letters.split('-')
@@ -152,17 +154,20 @@ class Strings:
             for i in stage.stage_words:
                 words += f"**{i.word}**  \n"
         else:
-            for i in stage.stage_words:
-                words += len(i.word) * " _ " + "\n"
 
-        text = (
-            f"⁉ به مرحله {stage.id} خوش آمدید\n\n"
-            "🔷 حروف :\n"
-            f"{letters}"
-            "\n\n"
+            for i in stage.stage_words:
+                if word_sayd and i.word in word_sayd:
+                    words += "{}\n".format(i.word)
+                    continue
+                words += len(i.word) * " _ " + "\n"
+        
+        text = "❣ احسنت \n\n" if word_sayd else f"⁉ به مرحله {stage.id} خوش آمدید\n\n"
+
+        text += (
+            
+            f"🔷 حروف :   ( {letters} )\n"
+            "💥 کلمات : \n"
             f"{words}"
         )
-
-
 
         return text
