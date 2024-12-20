@@ -50,6 +50,10 @@ class TextButtons:
 
     ACCEPT = Button.text(text=TextButtonsString.ACCEPT, resize=True, single_use=True)
 
+
+class CommandsOrText:
+    NEW_GAME_COMMANDS_LIST = ("/start_game", "شروع بازی")
+
 # endregion
 
 # region InlineButton
@@ -140,6 +144,7 @@ class InlineButtonString:
     BACK = "📍 | بازگشت"
 
     STAGE_NUMBER = lambda number : f"⁉{number}"
+    next_stage = lambda stage: f"⏭ مرحله {stage}"
 
 
 class InlineButtons:
@@ -227,6 +232,10 @@ class InlineButtons:
 
     CANCEL = (
         Button.inline(text=InlineButtonString.CANCEL, data=InlineButtonsData.CANCEL)
+    )
+
+    next_stage = lambda stage: (
+        Button.inline(text=InlineButtonString.next_stage(stage), data=InlineButtonsData.show_stage_user(stage))
     )
 
     start_stage = lambda stage: (
