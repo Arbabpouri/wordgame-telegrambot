@@ -2,7 +2,7 @@ from ..database import User, engine
 from .buttons import InlineButtonsData
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
-from .step import step_limit
+from .step import step_limit, step_group_limit
 
 
 def is_admin(user_id: int) -> bool:
@@ -21,16 +21,30 @@ def is_ban(user_id: int) -> bool:
 
 
 async def user_move_text(event) -> bool:
-    return ((event.message.message == "/start" or event.sender_id not in step_limit.keys()) and event.is_private and not is_ban(event.sender_id))
+    return (
+        (event.message.message == "/start" or event.sender_id not in step_limit.keys()) and 
+        event.is_private and 
+        not is_ban(event.sender_id)
+    )
 
 async def user_move_inline(event) -> bool:
-    return (event.sender_id not in step_limit and not is_ban(event.sender_id))
+    return (
+        event.sender_id not in step_limit and
+        not is_ban(event.sender_id)
+    )
 
 async def admin_move_text(event) -> bool:
-    return (await user_move_text(event) and is_admin(user_id=event.sender_id) and not is_ban(event.sender_id))
+    return (
+        await user_move_text(event) and 
+        is_admin(user_id=event.sender_id) and
+        not is_ban(event.sender_id)
+    )
 
 async def admin_move_inline(event) -> bool:
-    return (await user_move_inline(event) and is_admin(user_id=event.sender_id))
+    return (
+        await user_move_inline(event) and 
+        is_admin(user_id=event.sender_id)
+    )
 
 async def get_informations_user(event) -> bool:
     return (
@@ -45,4 +59,16 @@ async def get_informations_admin(event) -> bool:
         is_admin(user_id=event.sender_id) and 
         event.is_private and
         not is_ban(event.sender_id)
+    )
+
+async def user_move_text_group(event) -> bool:
+    return (
+        event.sender_id not in step_group_limit.keys() and 
+        event.is_group
+    )
+
+async def get_information_user_group(event) -> bool:
+    return (
+        event.sender_id in step_group_limit.keys() and 
+        event.is_group
     )
