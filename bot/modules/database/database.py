@@ -20,6 +20,7 @@ class User(Base):
     invited_by: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=True, default=None)
     referrals: Mapped[List["User"]] = relationship('User', remote_side='User.id', backref=backref('user_referrals'))
     stage_start: Mapped[List["UserStageStart"]] = relationship("UserStageStart", back_populates="user")
+    groups_joined: Mapped[List["UserInGroup"]] = relationship("UserInGroup", back_populates="user")
 
 
 class Stage(Base):
@@ -44,6 +45,39 @@ class UserStageStart(Base):
     stage_id: Mapped[int] = mapped_column(ForeignKey("stages_table.id"))
     stage: Mapped["Stage"] = relationship("Stage")
     is_sayed: Mapped[bool] = mapped_column(default=False)
+
+
+class Group(Base):
+    __tablename__ = "groups"
+    group_id: Mapped[int] = mapped_column(unique=True)
+    users: Mapped[List["UserInGroup"]] = relationship("UserInGroup", back_populates="group")
+
+
+class UserInGroup(Base):
+    __tablename__ = "user_in_group"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    user: Mapped["User"] = relationship("User", back_populates="groups_joined")
+    group_id: Mapped[int] = mapped_column(ForeignKey("groups.id"))
+    group: Mapped["Group"] = relationship("Group", back_populates="users")
+    point_in_group: Mapped[int] = mapped_column(default=0)
+    games_started: Mapped[List["GroupGameUsers"]] = relationship("GroupGameUsers", back_populates="user_group")
+
+
+class GroupGameUsers(Base):
+    __tablename__ = "groups_game"
+    user_group_id: Mapped[int] = mapped_column(ForeignKey("user_in_group.id"))
+    user_group: Mapped["UserInGroup"] = relationship("UserInGroup", back_populates="games_started")
+    stage_id: Mapped[int] = mapped_column(ForeignKey("stages_table.id"))
+    stage: Mapped["Stage"] = relationship("Stage")
+    words_sayd: Mapped[List["WordSaydGroupGame"]] = relationship("WordSaydGroupGame", back_populates="user_in_game")
+
+
+class WordSaydGroupGame(Base):
+    __tablename__ = "word_sayd_group_game"
+    user_in_game_id: Mapped[int] = mapped_column(ForeignKey("groups_game.id"))
+    user_in_game: Mapped["GroupGameUsers"] = relationship("GroupGameUsers", back_populates="words_sayd")
+    word_id: Mapped[int] = mapped_column(ForeignKey("words_table.id"))
+    word: Mapped["Word"] = relationship("Word")
 
 
 class Channel(Base):
