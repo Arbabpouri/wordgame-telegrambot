@@ -1,151 +1,14 @@
 from telethon.custom import Message
 from telethon.events import CallbackQuery
-from telethon.types import PeerChannel, PeerUser, Channel as ChannelInstance
-from telethon.errors.rpcerrorlist import FloodWaitError
-from telethon.tl.functions.channels import GetFullChannelRequest, GetParticipantRequest
-from telethon.errors.rpcerrorlist import UserNotParticipantError, ChatAdminRequiredError, ChannelPrivateError
-from abc import ABC, abstractmethod
+from telethon.types import PeerChannel, Channel as ChannelInstance
+from telethon.tl.functions.channels import GetFullChannelRequest
 from re import match
-from typing import Iterable, Any
-from asyncio import sleep
-import logging
-
+from modules.handlers.buttons import InlineButtonsData, InlineButtons, TextButtons, TextButtonsString, UrlButtons
+from modules.database import User, Channel, Session, engine, Configs, Stage, Word, UserStageStart
+from modules.handlers.app import client
+from modules.handlers.step import Step, step_limit, Permission
+from modules.handlers.utils import HandlerBase, send_to_users, del_step, add_user
 from config import Strings, BotConfig
-from .buttons import InlineButtonsData, InlineButtons, TextButtons, TextButtonsString, UrlButtons
-from ..database import User, Channel, Session, engine, Configs, Stage, Word, UserStageStart
-from .app import client
-from .step import Step, step_limit, Permission
-
-
-logging.basicConfig(filename="log.txt", filemode="a",format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
-logger = logging.getLogger(__name__)
-
-
-async def check_join(user_id: int, invited_by_user_id: int | None = None) -> bool:
-
-    with Session(engine) as session:
-        channels = session.query(Channel).all()
-
-        if not channels:
-            return True
-
-        not_joined = []
-        not_admin = []
-
-        for channel in channels:
-
-            try:
-
-                await client(GetParticipantRequest(PeerChannel(channel.channel_id), PeerUser(int(user_id))))
-
-            except UserNotParticipantError:
-                not_joined.append(channel)
-            
-            except (ChatAdminRequiredError, ChannelPrivateError):
-                not_admin.append(channel)
-                session.delete(channel)
-
-            except Exception as e:
-                print(e)
-                return True
-        
-        session.commit()
-
-        for channel in not_admin:
-            try:
-                await client.send_message(PeerUser(BotConfig.CREATOR_USER_ID), message=Strings.channel_deleted(channel))
-            except Exception as e:
-                print(e)
-        if not_joined:
-            await client.send_message(PeerUser(user_id), Strings.JOIN_TO_CHANNELS, buttons=UrlButtons.channels_locked(not_joined, invited_by_user_id))
-            return False
-        return True
-
-
-# function for add new users if not database
-async def add_user(user_id: int, invited_by_user_id: int | None = None) -> None:
-    
-    with Session(engine) as session:
-
-        is_joined = await check_join(user_id, invited_by_user_id)
-
-        user = session.query(User).filter_by(user_id=int(user_id)).first()
-
-        if not user:
-
-            configs = session.query(Configs).first()
-            user = User(user_id=int(user_id), balance=configs.entry_prize)
-            
-            if invited_by_user_id and str(invited_by_user_id).isnumeric():
-                inviter_user = session.query(User).filter_by(user_id=int(invited_by_user_id)).first()
-                if inviter_user:
-                    user.invited_by = inviter_user.id
-                    user.referral_active = False
-                    if is_joined:
-                        user.referral_active = True
-                        inviter_user.balance += configs.referral_bonus
-                        try:
-                            await client.send_message(PeerUser(inviter_user.user_id), Strings.referral_bonus(user.user_id, configs.referral_bonus), parse_mode="html")
-                        except Exception as e:
-                            print(e)
-
-            session.add(user)
-            session.commit()
-            return True
-        
-        elif user and user.referral_active == False and user.invited_by and is_joined:
-            user.referral_active = True
-            configs = session.query(Configs).first()
-            inviter = session.query(User).filter_by(id=int(user.invited_by)).first()
-            inviter.balance += configs.referral_bonus
-            try:
-                await client.send_message(PeerUser(inviter.user_id), Strings.referral_bonus(user.user_id, configs.referral_bonus), parse_mode="html")
-            except Exception as e:
-                print(e)
-            session.commit()
-            return True
-        
-        else:
-            return is_joined
-               
-
-# del user from step
-def del_step(user_id: int) -> bool:
-    if int(user_id) in step_limit:
-        del step_limit[int(user_id)]
-        return True
-    return False
-
-
-# send message to users function
-async def send_to_users(users_id: Iterable[int], message: Any) -> int:
-    secsess = 0
-
-    for user in users_id:
-        try:
-            
-            await client.send_message(entity=PeerUser(user), message=message)
-            secsess += 1
-            await sleep(0.3)
-        except FloodWaitError as e:
-            await sleep(e.seconds + 2)
-        
-        except Exception as e:
-            print(e)
-        
-    return secsess
-
-
-class HandlerBase(ABC):
-
-    @abstractmethod
-    async def user(event) -> None:
-        pass
-
-
-    @abstractmethod
-    async def admin(event) -> None:
-        pass
 
 
 class CallBackQueryHandlers(HandlerBase):
@@ -180,11 +43,61 @@ class CallBackQueryHandlers(HandlerBase):
                         user = session.query(User).filter_by(user_id=int(event.sender_id)).first()
                         stage = session.query(Stage).filter_by(id=user.stage).first()
                         await event.edit(Strings.SELECT, buttons=InlineButtons.show_stages(1, False))
-
+                    
                 case data if data.startswith(InlineButtonsData.START_STAGE):
 
-                    stage_id = int(data.split("_")[-1])
+                    stage_id = int(data.split('_')[-1])
+
+                    with Session(engine) as session:
+
+                        user = session.query(User).filter_by(user_id=int(event.sender_id)).first()
+
+                        if user.stage < stage_id:
+                            await event.answer(Strings.HIGH_LEVEL)
+                            return
+                        
+                        for word in user.stage_start:
+                            session.delete(word)
+                        
+                        stage = session.query(Stage).filter_by(id=stage_id).first()
+
+                        for word in stage.stage_words:
+                            user_start_stage = UserStageStart(user=user, stage=stage, word=word)
+                            session.add(user_start_stage)
+
+                        session.commit()
+
+                        await event.edit(Strings.show_stage(stage), buttons=InlineButtons.CANCEL)
+                    step = Permission(PART=Step.START_STAGE)
+                    step_limit[int(event.sender_id)] = step
+
+                case data if data.startswith(InlineButtonsData.SHOW_STAGES_USER):
                     
+                    step = int(data.split('_')[-1])
+
+                    await event.edit(
+                        Strings.SELECT, 
+                        buttons=InlineButtons.show_stages(step=step, admin_panel=False)
+                    )
+
+                case data if data.startswith(InlineButtonsData.SHOW_STAGE_USER):
+                    
+                    stage_id = int(data.split("_")[-1])
+
+                    with Session(engine) as session:
+
+                        stage = session.query(Stage).filter_by(id=stage_id).first()
+                        user = session.query(User).filter_by(user_id=int(event.sender_id)).first()
+
+                        if user.stage < stage_id:
+                            await event.answer(Strings.HIGH_LEVEL)
+
+                        elif not stage:
+                            await event.answer(Strings.NOT_FOUND)
+
+                        else:
+                            await event.edit(Strings.show_stage(stage), buttons=InlineButtons.start_stage(stage_id))
+
 
         except Exception as e:
             print(e)
@@ -297,23 +210,19 @@ class CallBackQueryHandlers(HandlerBase):
                     step_limit[int(event.sender_id)] = step
                     await event.edit(Strings.ENTER_URL)
 
-                case data if data.startswith(InlineButtonsData.SHOW_STAGES_ADMIN) or str(data).startswith(InlineButtonsData.SHOW_STAGES_USER):
+                case data if data.startswith(InlineButtonsData.SHOW_STAGES_ADMIN):
                     data = str(data)
                     step = int(str(data).split('_')[-1])
 
-                    admin_panel = True if str(data).startswith(InlineButtonsData.SHOW_STAGES_ADMIN) else False
-
                     await event.edit(
                         Strings.SELECT, 
-                        buttons=InlineButtons.show_stages(step=step, admin_panel=admin_panel)
+                        buttons=InlineButtons.show_stages(step=step, admin_panel=True)
                     )
 
-                case data if data.startswith(InlineButtonsData.SHOW_STAGE_ADMIN) or str(data).startswith(InlineButtonsData.SHOW_STAGE_USER):
+                case data if data.startswith(InlineButtonsData.SHOW_STAGE_ADMIN):
                     
                     data = str(data)
                     stage_id = int(str(data).split("_")[-1])
-
-                    admin_panel = True if str(data).startswith(InlineButtonsData.SHOW_STAGE_ADMIN) else False
 
                     with Session(engine) as session:
                         stage = session.query(Stage).filter_by(id=stage_id).first()
@@ -321,9 +230,9 @@ class CallBackQueryHandlers(HandlerBase):
                             await event.answer(Strings.NOT_FOUND)
                             return
                         
-                        text = Strings.show_stage(stage, admin_panel=admin_panel)
+                        text = Strings.show_stage(stage, admin_panel=True)
                     
-                        await event.edit(text, buttons=InlineButtons.show_stage(stage.id) if admin_panel else InlineButtons.start_stage(stage_id))
+                        await event.edit(text, buttons=InlineButtons.show_stage(stage.id))
                         
                 case data if data.startswith(InlineButtonsData.ADD_STAGE):
 
@@ -351,30 +260,7 @@ class CallBackQueryHandlers(HandlerBase):
 
                     step_limit[int(event.sender_id)] = step
                 
-                case data if data.startswith(InlineButtonsData.START_STAGE):
-                    stage_id = int(data.split('_')[-1])
-                    with Session(engine) as session:
-
-                        user = session.query(User).filter_by(user_id=int(event.sender_id)).first()
-
-                        if user.stage < stage_id:
-                            await event.answer(Strings.HIGH_LEVEL)
-                            return
-                        
-                        for word in user.stage_start:
-                            session.delete(word)
-                        
-                        stage = session.query(Stage).filter_by(id=stage_id).first()
-
-                        for word in stage.stage_words:
-                            user_start_stage = UserStageStart(user=user, stage=stage, word=word)
-                            session.add(user_start_stage)
-
-                        session.commit()
-
-                        await event.edit(Strings.show_stage(stage), buttons=InlineButtons.CANCEL)
-                    step = Permission(PART=Step.START_STAGE)
-                    step_limit[int(event.sender_id)] = step
+                
 
         except Exception as e:
             print(e)
@@ -507,10 +393,20 @@ class NewMessageGetInformationsHandlers(HandlerBase):
                                 session.refresh(i)
                                 words_sayd = session.query(UserStageStart).filter_by(user=user, is_sayed=True).all()
                                 words_sayd = list(map(lambda word: word.word.word, words_sayd))
-                                await event.reply(Strings.show_stage(i.word.stage, word_sayd=words_sayd))
+                                if len(words_sayd) == len(i.stage.stage_words):
+                                    if i.stage_id == user.stage:
+                                        user.stage += 1
+                                    buttons = InlineButtons.next_stage(i.stage_id + 1)
+                                    del_step(event.sender_id)
+                                else:
+                                    buttons = InlineButtons.CANCEL
+                                
+                                await event.reply(Strings.show_stage(i.word.stage, word_sayd=words_sayd), buttons=buttons)
                                 break
                         else:
                             await event.reply(Strings.BAD_WORD)
+                        
+                        session.commit()
                                         
         except Exception as e:
             print(e)
