@@ -38,7 +38,9 @@ class Step(IntEnum):
     # GET_TXID_WITHDRAW = 21
     ADD_STAGE = 22
     START_STAGE = 23
+    START_GROUP_GAME = 24
 
 
 
 step_limit = dict()
+step_group_limit = dict()
