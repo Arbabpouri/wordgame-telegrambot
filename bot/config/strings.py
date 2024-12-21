@@ -5,6 +5,7 @@ from .config import BotConfig
 
 
 class Strings:
+    TRY_AGIEN = "⁉♻ مشکلی پیش امد مجدد درخواست دهید"
     BAD_WORD = "❌ اشتباه است, بیشتر تلاش کن"
     HIGH_LEVEL = "❌ مرحله بالاست و شما به آن نرسیده اید"
     START_MENU = "🔹 سلام به ربات خوش اومدی, از منوی زیر انتخاب کن :"
