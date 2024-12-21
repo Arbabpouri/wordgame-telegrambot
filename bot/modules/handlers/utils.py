@@ -1,5 +1,5 @@
-from telethon.types import PeerUser, PeerChannel
-from telethon.tl.functions.channels import GetParticipantRequest
+from telethon.types import PeerUser, PeerChannel, ChannelParticipantsAdmins
+from telethon.tl.functions.channels import GetParticipantRequest, GetParticipantsRequest
 from telethon.errors import FloodWaitError, UserNotParticipantError, ChatAdminRequiredError, ChannelPrivateError
 from typing import Iterable, Any
 from abc import ABC, abstractmethod
@@ -125,6 +125,13 @@ async def send_to_users(users_id: Iterable[int], message: Any) -> int:
         
     return secsess
 
+
+async def is_group_admin(group_id: int, user_id: int) -> bool:
+    async for admin in client.iter_participants(group_id, filter=ChannelParticipantsAdmins):
+        if user_id == admin.id: 
+            return True 
+    
+    return False
 
 class HandlerBase(ABC):
 
