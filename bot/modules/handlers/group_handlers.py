@@ -11,6 +11,7 @@ from modules.database import Session, engine, User, Group, UserInGroup, Word, Wo
 from modules.handlers.utils import is_group_admin, check_join, del_step
 from modules.handlers.step import step_group_limit, Permission, Step
 
+
 class CallBackQueryGroupHandler(HandlerBase):
     
     @staticmethod
