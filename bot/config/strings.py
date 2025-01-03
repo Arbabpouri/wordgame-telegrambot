@@ -1,6 +1,6 @@
 from telethon.types import PeerUser
 from typing import Iterable
-from modules.database import User, Configs, Channel, Stage, Word, UserStageStart
+from modules.database import User, Configs, Channel, Stage, Word, UserStageStart, UserInGroup
 from random import shuffle
 from modules.handlers.app import client
 from .config import BotConfig
@@ -46,6 +46,7 @@ class Strings:
     YOU_NOT_IN_GAME = "🔴 شما اصلا در بازی نیستید"
     GROUP_GAME_CANCELED = "💢 بازی توسط ادمین/سازنده بازی, کنسل شد 💔"
     NOT_ACCESS = "❌ شما دسترسی ندارید 🚫"
+    NOT_PLAYER = "👥 بازی کنی برای شروع وجود ندارد"
     # GET_PAY = f"💰 لطفا TXID تراکنش یا اسکرین شات ارسال را ارسال کنید و منتظر تایید باشید\n\n{CANCEL}"
     # WAIT_FOR_CHECK = "🔸 لطفا منتظر بمانید تا بررسی شود"
     # PAY_GETED = "📌 مدارک ارسالی شما دریافت شد منتظر پاسخ باشید"
@@ -190,5 +191,20 @@ class Strings:
             for i, user in enumerate(users, 1):
                 user_info = await client.get_entity(PeerUser(int(user)))
                 text += f"{i} - [{user_info.first_name}](tg://user?id={user})\n"
+
+        return text
+    
+
+    @staticmethod
+    async def best_members_in_group(users: Iterable[UserInGroup]) -> str:
+        
+        text = f"⚡ {len(users)} نفر برتر گروه\n"
+
+        for i, user in enumerate(users, 1):
+
+            user_info = await client.get_entity(PeerUser(user.user.user_id))
+            text += f"{i} ) [{user_info.first_name}](tg://user?id={user_info.id}) -> {user.point_in_group} امتیاز 🍻\n"
+
+        text += "\n\n💥 با تلاش هیچ چیز غیر ممکن نیست"
 
         return text

@@ -52,7 +52,8 @@ class TextButtons:
 
 
 class CommandsOrText:
-    NEW_GAME_COMMANDS_LIST = ("/start_game", "شروع بازی")
+    NEW_GAME_COMMANDS_LIST = ("/start_game", "/start", "شروع بازی")
+    GROUP_STATS = ("/stats", "آمار", "امار", "نفرات برتر", "برتر")
 
 # endregion
 

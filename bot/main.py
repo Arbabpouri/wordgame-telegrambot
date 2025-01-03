@@ -24,6 +24,8 @@ def main():
     client.add_event_handler(callback=NewMessageGetInformationGroupHandler.user, event=NewMessage(func=get_information_user_group))
     client.add_event_handler(callback=NewMessageGroupHandler.user, event=NewMessage(func=user_move_text_group))
     client.add_event_handler(callback=CallBackQueryGroupHandler.user, event=CallbackQuery(func=user_move_inline_group))
+    client.add_event_handler(callback=CallBackQueryGroupHandler.cancel_game, event=CallbackQuery())
+
     # client.add_event_handler(callback=CallBackQueryGroupHandler.admin, event=NewMessage(func=user_move_text_group))
     
 

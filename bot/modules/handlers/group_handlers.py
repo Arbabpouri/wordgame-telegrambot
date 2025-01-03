@@ -130,8 +130,10 @@ class CallBackQueryGroupHandler(HandlerBase):
                 with Session(engine) as session:
 
                     game = session.query(GroupGame).filter_by(id=game_id).first()
-
-                    if await is_group_admin(event.chat_id, event.sender_id) or game.game_creator.user_id == event.sender_id:
+                    if len(game.users_in_game) <= 0:
+                        await event.answer(Strings.NOT_PLAYER)
+                        return
+                    elif await is_group_admin(event.chat_id, event.sender_id) or game.game_creator.user_id == event.sender_id:
                         for user in game.users_in_game:
 
                             check_user = (
@@ -159,29 +161,35 @@ class CallBackQueryGroupHandler(HandlerBase):
                     else:
                         await event.answer(Strings.NOT_ACCESS)
 
-            case data if data.startswith(InlineButtonsData.CANCEL_GAME_GROUP):
-                
-                game_id = int(data.split("_")[-1])
-                
-                with Session(engine) as session:
-
-                    game = session.query(GroupGame).filter_by(id=game_id).first()
-
-                    if game and (await is_group_admin(event.chat_id, event.sender_id) or game.game_creator.user_id == event.sender_id):
-
-                        for i in game.users_in_game:
-                            session.delete(i)
-                        session.delete(game)
-                        
-                        session.commit()
-                        await event.edit(Strings.GROUP_GAME_CANCELED)
-
-                    else:
-                        await event.answer(Strings.NOT_ACCESS)
-
     @staticmethod
     async def admin(event: CallbackQuery.Event) -> None:
         pass
+
+    @staticmethod
+    async def cancel_game(event: CallbackQuery.Event) -> None:
+        data = str(event.data.decode())
+
+        if data.startswith(InlineButtonsData.CANCEL_GAME_GROUP):
+                
+            game_id = int(data.split("_")[-1])
+            
+            with Session(engine) as session:
+
+                game = session.query(GroupGame).filter_by(id=game_id).first()
+
+                if game and (await is_group_admin(event.chat_id, event.sender_id) or game.game_creator.user_id == event.sender_id):
+
+                    for word in game.words_sayd:
+                        session.delete(word)
+                    for i in game.users_in_game:
+                        session.delete(i)
+                    session.delete(game)
+                    
+                    session.commit()
+                    await event.edit(Strings.GROUP_GAME_CANCELED)
+
+                else:
+                    await event.answer(Strings.NOT_ACCESS)
 
 
 class NewMessageGroupHandler(HandlerBase):
@@ -225,7 +233,21 @@ class NewMessageGroupHandler(HandlerBase):
                     session.commit()
 
                     await event.reply(await Strings.game_group_started(None), buttons=InlineButtons.group_game(create_game.id))
+
+            case command if command in CommandsOrText.GROUP_STATS:
                 
+                with Session(engine) as session:
+                    members = (
+                        session.query(UserInGroup)
+                        .join(Group)
+                        .filter(Group.group_id == event.chat_id)
+                        .order_by(-UserInGroup.point_in_group)
+                        .limit(10)
+                        .all()
+                    )
+
+                    await event.reply(await Strings.best_members_in_group(members))
+
     @staticmethod
     async def admin(event: Message) -> None:
         pass
@@ -306,7 +328,6 @@ class NewMessageGetInformationGroupHandler(HandlerBase):
                                 session.delete(group_game)
 
                             else: # not end
-
                                 buttons = InlineButtons.cancel_game_group(info.GAME_ID)
                             
                             session.commit()
