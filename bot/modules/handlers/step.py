@@ -10,6 +10,8 @@ class Permission(BaseModel):
     AMOUNT: int | None = None
     WORDS: list | None = None
     STAGE_ID: int | None = None
+    GAME_ID: int | None = None
+    
 
 
 @unique
@@ -38,7 +40,7 @@ class Step(IntEnum):
     # GET_TXID_WITHDRAW = 21
     ADD_STAGE = 22
     START_STAGE = 23
-    START_GROUP_GAME = 24
+    GET_WORD_GROUP_GAME = 24
 
 
 

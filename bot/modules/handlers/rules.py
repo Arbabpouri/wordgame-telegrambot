@@ -72,3 +72,10 @@ async def get_information_user_group(event) -> bool:
         event.sender_id in step_group_limit.keys() and 
         event.is_group
     )
+
+
+async def user_move_inline_group(event) -> bool:
+    return (
+        event.sender_id not in step_group_limit.keys() and 
+        event.is_group
+    )

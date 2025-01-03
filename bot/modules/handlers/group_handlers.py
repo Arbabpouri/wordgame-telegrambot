@@ -1,20 +1,183 @@
 from telethon.custom import Message
 from telethon.events import CallbackQuery
 from random import randint
+from sqlalchemy import select, and_, or_
 
 from config import Strings
 from modules.handlers.utils import HandlerBase
 from modules.handlers.app import client
-from modules.handlers.buttons import CommandsOrText
+from modules.handlers.buttons import CommandsOrText, InlineButtons, InlineButtonsData, InlineButtonString
 from modules.database import Session, engine, User, Group, UserInGroup, Word, WordSaydGroupGame, GroupGame, UserStartGameInGroup, Stage
-from modules.handlers.utils import is_group_admin
+from modules.handlers.utils import is_group_admin, check_join, del_step
+from modules.handlers.step import step_group_limit, Permission, Step
 
 class CallBackQueryGroupHandler(HandlerBase):
     
     @staticmethod
     async def user(event: CallbackQuery.Event) -> None:
-        pass
+        
+        data = str(event.data.decode())
 
+        with Session(engine) as session:
+
+            user = session.query(User).filter_by(user_id=int(event.sender_id)).first()
+
+            if not user:
+                await event.answer(Strings.PLEASE_START_BOT)
+                return
+            elif not await check_join(event.sender_id):
+                await event.answer(Strings.CHECK_PV)
+                return
+
+        match data:
+
+            case data if data.startswith(InlineButtonsData.JOIN_GAME):
+                
+                game_id = int(data.split("_")[-1])
+
+                with Session(engine) as session:
+
+                    user_in_group = session.query(UserInGroup).join(User).join(Group).filter(User.user_id == event.sender_id, Group.group_id == event.chat_id).first()
+
+                    if not user_in_group:
+                        user = session.query(User).filter_by(user_id=event.sender_id).first()
+                        group = session.query(Group).filter_by(group_id=event.chat_id).first()
+                        user_in_group = UserInGroup(user=user, group=group)
+                        session.add(user_in_group)
+                        session.commit()
+
+                    user_in_game = (
+                        session.query(GroupGame)
+                        .join(GroupGame.users_in_game)
+                        .join(User)
+                        .join(Group)
+                        .filter(
+                            UserStartGameInGroup.user_in_group_id == user_in_group.id,
+                            Group.group_id == event.chat_id,
+                            or_(
+                                GroupGame.game_started == True,
+                                GroupGame.id == game_id
+                            )
+                        )
+                        .count()
+                    )
+
+                    if not user_in_game:
+                        
+                        add = UserStartGameInGroup(user_in_group=user_in_group, group_game_id=game_id)
+                        session.add(add)
+                        session.commit()
+                        session.close()
+
+                        users = (
+                            session.query(UserStartGameInGroup)
+                            .filter(UserStartGameInGroup.group_game_id == game_id)
+                            .all()
+                        )
+
+                        users = [user.user_in_group.user.user_id for user in users]
+                        
+                        await event.edit(await Strings.game_group_started(users), buttons=InlineButtons.group_game(game_id))
+
+
+                    else:
+                        await event.answer(Strings.YOU_IN_GAME)
+                    
+            case data if data.startswith(InlineButtonsData.LEFT_GAME):
+
+                game_id = int(data.split("_")[-1])
+
+                with Session(engine) as session:
+
+                    user_in_group = session.query(UserInGroup).join(User).join(Group).filter(User.user_id == event.sender_id, Group.group_id == event.chat_id).first()
+
+                    if not user_in_group:
+                        await event.answer(Strings.YOU_NOT_IN_GAME)
+                        return
+                    
+                    user_in_game = (
+                        session.query(UserStartGameInGroup)
+                        .join(GroupGame)
+                        .join(User)
+                        .join(Group)
+                        .filter(
+                            UserStartGameInGroup.user_in_group_id == user_in_group.id,
+                            Group.group_id == event.chat_id,
+                            GroupGame.id == game_id
+                        )
+                        .first()
+                    )                    
+
+                    if user_in_game:
+                        session.delete(user_in_game)
+                        session.commit()
+                        
+                        users = (
+                            session.query(UserStartGameInGroup)
+                            .filter(UserStartGameInGroup.group_game_id == game_id)
+                            .all()
+                        )
+
+                        users = [user.user_in_group.user.user_id for user in users]
+
+                        await event.edit(await Strings.game_group_started(users), buttons=InlineButtons.group_game(game_id))
+                    else:
+                        await event.answer(Strings.YOU_NOT_IN_GAME)
+                    
+            case data if data.startswith(InlineButtonsData.START_GAME_GROUP):
+                game_id = int(data.split("_")[-1])
+                
+                with Session(engine) as session:
+
+                    game = session.query(GroupGame).filter_by(id=game_id).first()
+
+                    if await is_group_admin(event.chat_id, event.sender_id) or game.game_creator.user_id == event.sender_id:
+                        for user in game.users_in_game:
+
+                            check_user = (
+                                session.query(UserStartGameInGroup)
+                                .join(GroupGame)
+                                .filter(UserStartGameInGroup.user_in_group == user.user_in_group, GroupGame.game_started == True)
+                                .first()
+                            )
+
+                            if check_user:
+                                session.delete(check_user)
+                            else:
+                                step_group_limit[user.user_in_group.user.user_id] = Permission(PART=Step.GET_WORD_GROUP_GAME, GAME_ID=game_id)
+
+                        
+                        for word in game.stage.stage_words:
+                            add_word = WordSaydGroupGame(game=game, word=word)
+                            session.add(add_word)
+
+                        game.game_started = True
+                        session.commit()
+                        
+                        
+                        await event.edit(Strings.show_stage(game.stage), buttons=InlineButtons.cancel_game_group(game_id))
+                    else:
+                        await event.answer(Strings.NOT_ACCESS)
+
+            case data if data.startswith(InlineButtonsData.CANCEL_GAME_GROUP):
+                
+                game_id = int(data.split("_")[-1])
+                
+                with Session(engine) as session:
+
+                    game = session.query(GroupGame).filter_by(id=game_id).first()
+
+                    if game and (await is_group_admin(event.chat_id, event.sender_id) or game.game_creator.user_id == event.sender_id):
+
+                        for i in game.users_in_game:
+                            session.delete(i)
+                        session.delete(game)
+                        
+                        session.commit()
+                        await event.edit(Strings.GROUP_GAME_CANCELED)
+
+                    else:
+                        await event.answer(Strings.NOT_ACCESS)
 
     @staticmethod
     async def admin(event: CallbackQuery.Event) -> None:
@@ -27,33 +190,42 @@ class NewMessageGroupHandler(HandlerBase):
     async def user(event: Message) -> None:
         
         command = str(event.message.message)
-        
 
         match(command):
+
             case command if command in CommandsOrText.NEW_GAME_COMMANDS_LIST:
                 
-                if not await is_group_admin(event.chat_id, event.sender_id): return
-
                 with Session(engine) as session:
-                    stages_count = session.query(Stage).count()
-                    stage = session.query(Stage).filter_by(id=randint(0, stages_count)).first()
-                    if not stage:
-                        await event.reply(Strings.TRY_AGIEN)
-                        return
-                    
+
                     group = session.query(Group).filter_by(group_id=int(event.chat_id)).first()
 
                     if not group:
                         group = Group(group_id=int(event.chat_id))
+                        session.add(group)
+                        session.commit()
 
-                    create_game = GroupGame(group=group, stage=stage)
-                    session.add_all((group, create_game))
+                    stages_count = session.query(Stage).count()
+                    if stages_count < 1:
+                        await event.reply(Strings.TRY_AGIEN)
+                        return
+                    
+                    game_creator = session.query(User).filter_by(user_id=int(event.sender_id)).first()
+
+                    if not game_creator:
+                        await event.reply(Strings.PLEASE_START_BOT)
+                        return
+                    elif not await check_join(event.sender_id):
+                        await event.reply(Strings.CHECK_PV)
+                        return
+                    
+                    stage = session.query(Stage).filter_by(id=randint(1, stages_count)).first()                        
+
+                    create_game = GroupGame(group=group, stage=stage, game_creator=game_creator)
+                    session.add(create_game)
                     session.commit()
 
-                await event.reply("game started, please join")
+                    await event.reply(await Strings.game_group_started(None), buttons=InlineButtons.group_game(create_game.id))
                 
-
-
     @staticmethod
     async def admin(event: Message) -> None:
         pass
@@ -63,7 +235,89 @@ class NewMessageGetInformationGroupHandler(HandlerBase):
 
     @staticmethod
     async def user(event: Message) -> None:
-        pass
+        
+        info: Permission = step_group_limit.get(event.sender_id)
+
+        if not info:
+            del_step(event.sender_id)
+            return
+
+        match (info.PART):
+
+            case Step.GET_WORD_GROUP_GAME:
+
+                word = str(event.message.message)
+
+                with Session(engine) as session:
+
+                    user_in_group = (
+                        session.query(UserInGroup)
+                        .join(User)
+                        .join(Group)
+                        .filter(User.user_id == event.sender_id, Group.group_id == event.chat_id)
+                        .first()
+                    )
+
+                    if not user_in_group:
+                        return
+                    
+                    user_in_game = session.query(UserStartGameInGroup).filter_by(group_game_id=info.GAME_ID).first()
+                    
+                    if not user_in_game:
+                        return
+                    
+
+                    for i in user_in_game.group_game.stage.stage_words:
+
+                        if word == i.word:
+
+                            get_word = (
+                                session.query(WordSaydGroupGame)
+                                .filter_by(
+                                    word=i, 
+                                    game=user_in_game.group_game, 
+                                    is_sayed=False
+                                )
+                                .first()
+                            )
+
+                            if get_word:
+                                get_word.is_sayed = True
+                                user_in_group.point_in_group += 1
+
+                                session.commit()
+
+                            words_sayd = session.query(WordSaydGroupGame).filter_by(game=user_in_game.group_game, is_sayed=True).all()
+                            words_sayd = list(map(lambda word: word.word.word, words_sayd))
+
+                            if len(words_sayd) == len(i.stage.stage_words): # end game
+
+                                buttons = None
+                                group_game = user_in_game.group_game
+
+                                for word in user_in_game.group_game.words_sayd:
+                                    session.delete(word)
+                                
+                                for user in user_in_game.group_game.users_in_game:
+                                    
+                                    session.delete(user)
+                                    del_step(user.user_in_group.user.user_id)
+                                
+                                session.delete(group_game)
+
+                            else: # not end
+
+                                buttons = InlineButtons.cancel_game_group(info.GAME_ID)
+                            
+                            session.commit()
+                            await event.reply(Strings.show_stage(i.stage, word_sayd=words_sayd), buttons=buttons)
+                            break
+
+                    else:
+
+                        await event.reply(Strings.BAD_WORD)
+                    
+                    session.commit()
 
 
     @staticmethod

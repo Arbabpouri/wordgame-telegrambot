@@ -1,3 +1,3 @@
 from .pv_handlers import NewMessageHandlers, NewMessageGetInformationsHandlers, CallBackQueryHandlers
-from .group_handlers import NewMessageGroupHandler, NewMessageGetInformationGroupHandler
+from .group_handlers import NewMessageGroupHandler, NewMessageGetInformationGroupHandler, CallBackQueryGroupHandler
 

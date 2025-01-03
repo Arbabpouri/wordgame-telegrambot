@@ -92,10 +92,18 @@ class InlineButtonsData:
     SHOW_STAGE_USER = "SHOW_STAGE_USER_"
 
     GAME_WITH_BOT = "GAME_WITH_BOT"
-    START_STAGE = "START_STAGE_"
     CANCEL = "CANCEL"
+    JOIN_GAME = "JOIN_GAME_"
+    LEFT_GAME = "LEFT_GAME_"
+    START_STAGE = "START_STAGE"
+    START_GAME_GROUP = "START_GAME_GROUP_"
+    CANCEL_GAME_GROUP = "CANCEL_GAME_GROUP_"
     # acc_pay = lambda user_id: f"{InlineButtonsData.ACC_PAY}{user_id}"
     # reject_pay = lambda user_id: f"{InlineButtonsData.REJECT_PAY}{user_id}"
+    join_game = lambda game_id: f"{InlineButtonsData.JOIN_GAME}{game_id}"
+    left_game = lambda game_id: f"{InlineButtonsData.LEFT_GAME}{game_id}"
+    cancel_game_group = lambda game_id: f"{InlineButtonsData.CANCEL_GAME_GROUP}{game_id}"
+    start_game_group = lambda game_id: f"{InlineButtonsData.START_GAME_GROUP}{game_id}"
     delete_channel = lambda channel_id: f"{InlineButtonsData.DELETE_CHANNEL}{channel_id}"
     joined_in_channel = lambda user_id: f"{InlineButtonsData.JOINED_IN_CHANNEL}{user_id}"
     show_stage_admin = lambda stage: f"{InlineButtonsData.SHOW_STAGE_ADMIN}{stage}"
@@ -126,7 +134,7 @@ class InlineButtonString:
     CHANGE_RULES_TEXT = "⚙️| تغییر متن قوانین"
     CHANGE_HELP_TEXT = "⚙️| تغییر متن راهنما"
     CHANGE_ENTERY_PRIZE = "⚙️| تغییر هدیه استارت"
-    CHANGE_TRUST_CHANNEL = "⚙️| تغییر کانال اعتماد"
+    CHANGE_TRUST_CHANNEL = "⚙️| تغییر کانال پشتیبانی"
     CHANGE_REFERRAL_BONUS = "⚙️| تغییر هزینه زیرمجموعه"
     JOINED_IN_CHANNEL = "تایید عضویت ✅"
     # ACC_PAY = "✅ تایید کردن"
@@ -142,7 +150,10 @@ class InlineButtonString:
     CANCEL = "📛 پشیمان شدم 📛"
 
     BACK = "📍 | بازگشت"
-
+    JOIN_GAME = "➕ منم بازی ➕"
+    LEFT_GAME = "➖ بازی نمیکنم ➖"
+    CANCEL_GAME_GROUP = "❌ کنسل کردن بازی ❌"
+    START_GAME_GROUP = "✔ شروع کردن بازی ✔"
     STAGE_NUMBER = lambda number : f"⁉{number}"
     next_stage = lambda stage: f"⏭ مرحله {stage}"
 
@@ -245,6 +256,10 @@ class InlineButtons:
         InlineButtons.BACK_TO_STAGES,
     )
 
+    cancel_game_group = lambda game_id: (
+        Button.inline(text=InlineButtonString.CANCEL_GAME_GROUP, data=InlineButtonsData.cancel_game_group(game_id)),
+    )
+
     # SEND_FACTOR = (
     #     Button.inline(text=InlineButtonString.SEND_FACTOR, data=InlineButtonsData.SEND_FACTOR),
     # )
@@ -258,6 +273,19 @@ class InlineButtons:
     #             Button.inline(text=InlineButtonString.REJECT_PAY, data=InlineButtonsData.reject_pay(user_id))
     #         ),
     #     )
+
+    @staticmethod
+    def group_game(game_id: int) -> Tuple[Tuple[Button]]:
+        return (
+            (
+                Button.inline(text=InlineButtonString.JOIN_GAME, data=InlineButtonsData.join_game(game_id)),
+                Button.inline(text=InlineButtonString.LEFT_GAME, data=InlineButtonsData.left_game(game_id)),
+            ),
+            (
+                Button.inline(text=InlineButtonString.START_GAME_GROUP, data=InlineButtonsData.start_game_group(game_id)),
+            ),
+            InlineButtons.cancel_game_group(game_id)
+    )
 
 
     @staticmethod

@@ -4,9 +4,9 @@ from telethon.errors import FloodWaitError, UserNotParticipantError, ChatAdminRe
 from typing import Iterable, Any
 from abc import ABC, abstractmethod
 from asyncio import sleep
-from modules.database import Session, engine, User, Configs, Channel
+from modules.database import Session, engine, User, Configs, Channel, Group, UserInGroup
 from modules.handlers.app import client
-from modules.handlers.step import step_limit
+from modules.handlers.step import step_limit, step_group_limit
 from modules.handlers.buttons import UrlButtons
 from config import Strings, BotConfig
 
@@ -104,6 +104,9 @@ def del_step(user_id: int) -> bool:
     if int(user_id) in step_limit:
         del step_limit[int(user_id)]
         return True
+    elif int(user_id) in step_group_limit:
+        del step_group_limit[int(user_id)]
+        return True
     return False
 
 
@@ -132,6 +135,7 @@ async def is_group_admin(group_id: int, user_id: int) -> bool:
             return True 
     
     return False
+        
 
 class HandlerBase(ABC):
 

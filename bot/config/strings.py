@@ -1,6 +1,8 @@
+from telethon.types import PeerUser
 from typing import Iterable
 from modules.database import User, Configs, Channel, Stage, Word, UserStageStart
 from random import shuffle
+from modules.handlers.app import client
 from .config import BotConfig
 
 
@@ -30,6 +32,7 @@ class Strings:
     PLEASE_START_BOT = "⚠ باید اول ربات را استارت کند"
     ENTER_NUMBER = "⛔ فقط مقدار عددی وارد کنید ⛔"
     BOT_NOT_ADMIN = "🤖 ربات ادمین نیست"
+    CHECK_PV = "⁉ لطفا پیوی ربات را چک کنید و عضو کانال های اسپانسر شوید"
     ERROR = "⁉💔 مشکلی پیش امد لطفا مجدد تلاش کنید و اگر چندمین بار است این پیام را میبینید به برنامه نویس گزارش کنید"
     UPDATED = "💥 اپدیت شد"
     TEXT_IS_LONG = "❌ تعداد کاراکتر های ارسالی زیاد است لطفا کوتاه تر کنید"
@@ -39,6 +42,10 @@ class Strings:
     JOIN_TO_CHANNELS = "⚠ برای فعالیت در ربات باید عضو کانال های زیر بشوید"
     STAGE_ADDED = "مرحله افزوده شد"
     NOT_FOUND = "⁉ چیزی یافت نشد"
+    YOU_IN_GAME = "⁉❌ شما در یک بازی هستید"
+    YOU_NOT_IN_GAME = "🔴 شما اصلا در بازی نیستید"
+    GROUP_GAME_CANCELED = "💢 بازی توسط ادمین/سازنده بازی, کنسل شد 💔"
+    NOT_ACCESS = "❌ شما دسترسی ندارید 🚫"
     # GET_PAY = f"💰 لطفا TXID تراکنش یا اسکرین شات ارسال را ارسال کنید و منتظر تایید باشید\n\n{CANCEL}"
     # WAIT_FOR_CHECK = "🔸 لطفا منتظر بمانید تا بررسی شود"
     # PAY_GETED = "📌 مدارک ارسالی شما دریافت شد منتظر پاسخ باشید"
@@ -170,5 +177,18 @@ class Strings:
             "💥 کلمات : \n"
             f"{words}"
         )
+
+        return text
+
+
+    @staticmethod
+    async def game_group_started(users: Iterable[int] | None = None) -> str:
+
+        text = "💢 بازی ساخته شد\n👥 کاربران شکرت کرده در بازی : \n"
+
+        if users:
+            for i, user in enumerate(users, 1):
+                user_info = await client.get_entity(PeerUser(int(user)))
+                text += f"{i} - [{user_info.first_name}](tg://user?id={user})\n"
 
         return text
