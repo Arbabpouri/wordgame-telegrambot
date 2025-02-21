@@ -1,7 +1,8 @@
 from telethon import Button
 from typing import List, Tuple, Iterable, Optional
-from config import BotConfig
-from ..database import Session, Configs, engine, Channel, Stage
+
+from config.config import BotConfig
+from modules.database.database import Session, Configs, engine, Channel, Stage
 
 # region TextButton
 
@@ -54,6 +55,7 @@ class TextButtons:
 class CommandsOrText:
     NEW_GAME_COMMANDS_LIST = ("/start_game", "/start", "شروع بازی")
     GROUP_STATS = ("/stats", "آمار", "امار", "نفرات برتر", "برتر")
+    HELP = ("/help", "help", "راهنما")
 
 # endregion
 

@@ -8,7 +8,8 @@ from modules.database import Session, engine, User, Configs, Channel, Group, Use
 from modules.handlers.app import client
 from modules.handlers.step import step_limit, step_group_limit
 from modules.handlers.buttons import UrlButtons
-from config import Strings, BotConfig
+from config.config import BotConfig
+from config.strings import Strings
 
 
 async def check_join(user_id: int, invited_by_user_id: int | None = None) -> bool:

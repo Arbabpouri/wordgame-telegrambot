@@ -1,7 +1,7 @@
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, Session, backref
 from sqlalchemy import String, ForeignKey, create_engine, Integer, Text
 from typing import List
-from config import BotConfig
+from config.config import BotConfig
 
 
 class Base(DeclarativeBase):
@@ -76,6 +76,7 @@ class GroupGame(Base):
     users_in_game: Mapped[List["UserStartGameInGroup"]] = relationship("UserStartGameInGroup", back_populates="group_game")
     game_started: Mapped[bool] = mapped_column(default=False)
     words_sayd: Mapped[List["WordSaydGroupGame"]] = relationship("WordSaydGroupGame", back_populates="game")
+    stage_status_message_id: Mapped[int]
 
 
 class UserStartGameInGroup(Base):
@@ -115,7 +116,7 @@ engine = create_engine("sqlite:///database.db", echo=False, pool_size=60, max_ov
 
 def clear_data() -> None:
     with Session(engine) as session:
-        games = session.query(GroupGame).filter_by(game_started=True).all()
+        games = session.query(GroupGame).all()
         for game in games:
             for user in game.users_in_game:
                 session.delete(user)

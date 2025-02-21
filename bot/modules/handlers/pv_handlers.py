@@ -8,7 +8,8 @@ from modules.database import User, Channel, Session, engine, Configs, Stage, Wor
 from modules.handlers.app import client
 from modules.handlers.step import Step, step_limit, Permission
 from modules.handlers.utils import HandlerBase, send_to_users, del_step, add_user
-from config import Strings, BotConfig
+from config.config import BotConfig
+from config.strings import Strings
 
 
 class CallBackQueryHandlers(HandlerBase):

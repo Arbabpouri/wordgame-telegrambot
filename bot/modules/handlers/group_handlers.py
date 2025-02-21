@@ -1,9 +1,9 @@
 from telethon.custom import Message
 from telethon.events import CallbackQuery
 from random import randint
-from sqlalchemy import select, and_, or_
+from sqlalchemy import or_
 
-from config import Strings
+from config.strings import Strings
 from modules.handlers.utils import HandlerBase
 from modules.handlers.app import client
 from modules.handlers.buttons import CommandsOrText, InlineButtons, InlineButtonsData, InlineButtonString
@@ -131,7 +131,13 @@ class CallBackQueryGroupHandler(HandlerBase):
                 with Session(engine) as session:
 
                     game = session.query(GroupGame).filter_by(id=game_id).first()
-                    if len(game.users_in_game) <= 0:
+                    
+                    if not game:
+                        await event.answer(Strings.RESTART_GAME)
+                        await event.delete()
+                        return
+                    
+                    elif len(game.users_in_game) <= 0:
                         await event.answer(Strings.NOT_PLAYER)
                         return
                     elif await is_group_admin(event.chat_id, event.sender_id) or game.game_creator.user_id == event.sender_id:
@@ -227,13 +233,15 @@ class NewMessageGroupHandler(HandlerBase):
                         await event.reply(Strings.CHECK_PV)
                         return
                     
-                    stage = session.query(Stage).filter_by(id=randint(1, stages_count)).first()                        
+                    stage = session.query(Stage).filter_by(id=randint(1, stages_count)).first()    
 
-                    create_game = GroupGame(group=group, stage=stage, game_creator=game_creator)
+                    game_info_message = await event.reply(Strings.PLEASE_WAIT)                    
+
+                    create_game = GroupGame(group=group, stage=stage, game_creator=game_creator, stage_status_message_id=game_info_message.id)
                     session.add(create_game)
                     session.commit()
 
-                    await event.reply(await Strings.game_group_started(None), buttons=InlineButtons.group_game(create_game.id))
+                    await game_info_message.edit(await Strings.game_group_started(None), buttons=InlineButtons.group_game(create_game.id))
 
             case command if command in CommandsOrText.GROUP_STATS:
                 
@@ -248,6 +256,9 @@ class NewMessageGroupHandler(HandlerBase):
                     )
 
                     await event.reply(await Strings.best_members_in_group(members))
+
+            case command if command in CommandsOrText.HELP:
+                await event.reply(Strings.GROUP_HELP)
 
     @staticmethod
     async def admin(event: Message) -> None:
@@ -299,12 +310,18 @@ class NewMessageGetInformationGroupHandler(HandlerBase):
                                 .filter_by(
                                     word=i, 
                                     game=user_in_game.group_game, 
-                                    is_sayed=False
                                 )
                                 .first()
                             )
 
                             if get_word:
+
+                                if get_word.is_sayed:
+
+                                    await event.reply(Strings.WORD_ALREADY_EXIST)
+                                    return
+
+                            
                                 get_word.is_sayed = True
                                 user_in_group.point_in_group += 1
 
@@ -313,10 +330,18 @@ class NewMessageGetInformationGroupHandler(HandlerBase):
                             words_sayd = session.query(WordSaydGroupGame).filter_by(game=user_in_game.group_game, is_sayed=True).all()
                             words_sayd = list(map(lambda word: word.word.word, words_sayd))
 
+                            group_game: GroupGame = user_in_game.group_game
+                            
+                            info_message = await client.get_messages(event.chat, ids=group_game.stage_status_message_id)
+
+                            if not info_message:
+
+                                info_message = await event.respond(Strings.show_stage(i.stage, word_sayd=words_sayd))
+                                group_game.stage_status_message_id = info_message.id
+                            
                             if len(words_sayd) == len(i.stage.stage_words): # end game
 
                                 buttons = None
-                                group_game = user_in_game.group_game
 
                                 for word in user_in_game.group_game.words_sayd:
                                     session.delete(word)
@@ -327,17 +352,28 @@ class NewMessageGetInformationGroupHandler(HandlerBase):
                                     del_step(user.user_in_group.user.user_id)
                                 
                                 session.delete(group_game)
+                                show_words = True
 
                             else: # not end
-                                buttons = InlineButtons.cancel_game_group(info.GAME_ID)
+                                buttons = None
+                                show_words = False
+
+                                await info_message.edit(Strings.show_stage(i.stage, word_sayd=words_sayd, show_words=True), buttons=buttons)
+
+                                # edit main message
                             
                             session.commit()
-                            await event.reply(Strings.show_stage(i.stage, word_sayd=words_sayd), buttons=buttons)
+                            await event.respond(
+                                message=Strings.show_stage(i.stage, word_sayd=words_sayd, show_words=show_words, word=word if not show_words else None), 
+                                buttons=buttons,
+                                reply_to=info_message
+                            )
+                            
                             break
 
-                    else:
+                    # else:
 
-                        await event.reply(Strings.BAD_WORD)
+                    #     await event.reply(Strings.BAD_WORD)
                     
                     session.commit()
 

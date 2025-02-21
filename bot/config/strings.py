@@ -1,10 +1,10 @@
 from telethon.types import PeerUser
 from typing import Iterable
-from modules.database import User, Configs, Channel, Stage, Word, UserStageStart, UserInGroup
 from random import shuffle
+from modules.database import User, Configs, Channel, Stage, UserInGroup
 from modules.handlers.app import client
-from .config import BotConfig
-
+from modules.handlers.buttons import CommandsOrText
+from config.config import BotConfig
 
 class Strings:
     NEXT_STAGE = "🎉 تبریک شما این مرحله رو با موفقیت رد کردید و به مرحله بعد راه یافتید\nهمچنین یدونه بادومم جایزه گرفتی 🥜"
@@ -32,6 +32,7 @@ class Strings:
     ENTER_URL = f"🔑 لطفا لینک را ارسال کنید : \n\n{CANCEL}"
     PLEASE_START_BOT = "⚠ باید اول ربات را استارت کند"
     ENTER_NUMBER = "⛔ فقط مقدار عددی وارد کنید ⛔"
+    RESTART_GAME = "📌 بازی پاک شده است لطفا مجدد درخواست بدهید"
     BOT_NOT_ADMIN = "🤖 ربات ادمین نیست"
     CHECK_PV = "⁉ لطفا پیوی ربات را چک کنید و عضو کانال های اسپانسر شوید"
     ERROR = "⁉💔 مشکلی پیش امد لطفا مجدد تلاش کنید و اگر چندمین بار است این پیام را میبینید به برنامه نویس گزارش کنید"
@@ -48,6 +49,8 @@ class Strings:
     GROUP_GAME_CANCELED = "💢 بازی توسط ادمین/سازنده بازی, کنسل شد 💔"
     NOT_ACCESS = "❌ شما دسترسی ندارید 🚫"
     NOT_PLAYER = "👥 بازی کنی برای شروع وجود ندارد"
+    
+    
     # GET_PAY = f"💰 لطفا TXID تراکنش یا اسکرین شات ارسال را ارسال کنید و منتظر تایید باشید\n\n{CANCEL}"
     # WAIT_FOR_CHECK = "🔸 لطفا منتظر بمانید تا بررسی شود"
     # PAY_GETED = "📌 مدارک ارسالی شما دریافت شد منتظر پاسخ باشید"
@@ -67,7 +70,23 @@ class Strings:
     # ENTER_TXID = f"💰 لطفا txid را وارد کنید : \n\n{CANCEL}"
 
 
+    PLEASE_WAIT = "⏳"
+    WORD_ALREADY_EXIST = "🧱 این کلمه قبلا گفته شده است"
     select_stage = lambda stage_id: f"💢 یک مرحله را انتخاب کنید \n⁉ راهنما : شما مرحله {stage_id} هستید"
+
+    GROUP_HELP = (
+        "📃 راهنمای استفاده ربات در گروه : \n\n"
+
+        "1️⃣ - دستورات زیر برای شروع بازی جدید است :\n\n"
+
+        f"{map(lambda x: f'`{x}` , ', CommandsOrText.NEW_GAME_COMMANDS_LIST)}\n\n"
+
+        "2️⃣ دستورات زیر برای گرفتن آمار است :\n\n"
+
+        f"{map(lambda x: f'`{x}` , ', CommandsOrText.GROUP_STATS)}\n\n"
+
+        f"🆔 [{BotConfig.BOT_USERNAME}]({BotConfig.BOT_USERNAME})"
+    )
 
     @staticmethod
     def bot_stats(users: int, channels: int, stages: int, words: int) -> str:
@@ -154,7 +173,10 @@ class Strings:
     
 
     @staticmethod
-    def show_stage(stage: Stage, admin_panel: bool = False, word_sayd: list[str] | None = None) -> str:
+    def show_stage(stage: Stage, admin_panel: bool = False, word_sayd: list[str] | None = None, show_words: bool = True, word: str | None = None) -> str:
+
+        if not show_words and word:
+            return f"🎈 احسنت : {word}"
 
         letters = stage.letters
         letters = letters.split('-')
@@ -172,8 +194,8 @@ class Strings:
                     words += "{}\n".format(i.word)
                     continue
                 words += len(i.word) * " _ " + "\n"
-        
-        text = "❣ احسنت \n\n" if word_sayd else f"⁉ به مرحله {stage.id} خوش آمدید\n\n"
+
+        text = "❣ خسته نباشید \n\n" if word_sayd else f"⁉ به مرحله {stage.id} خوش آمدید\n\n"
 
         text += (
             
