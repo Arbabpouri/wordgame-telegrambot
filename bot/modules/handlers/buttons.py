@@ -96,7 +96,7 @@ class InlineButtonsData:
     CANCEL = "CANCEL"
     JOIN_GAME = "JOIN_GAME_"
     LEFT_GAME = "LEFT_GAME_"
-    START_STAGE = "START_STAGE"
+    START_STAGE = "START_STAGE_"
     START_GAME_GROUP = "START_GAME_GROUP_"
     CANCEL_GAME_GROUP = "CANCEL_GAME_GROUP_"
     # acc_pay = lambda user_id: f"{InlineButtonsData.ACC_PAY}{user_id}"

@@ -17,8 +17,8 @@ from modules.database import default_data, create_table, clear_data
 def main():
 
     # for log.txt
-    # logging.basicConfig(filename="log.txt", filemode="a",format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
-    # logger = logging.getLogger(__name__)
+    logging.basicConfig(filename="log.txt", filemode="a",format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO)
+    logger = logging.getLogger(__name__)
 
     # group chat handlers
     client.add_event_handler(callback=NewMessageGetInformationGroupHandler.user, event=NewMessage(func=get_information_user_group))
@@ -46,12 +46,12 @@ def main():
 
 # for create database and add default data
 def check_db() -> None:
-    
-    clear_data()
-    
+        
     if not os.path.exists(r"./database.db"):
         create_table()
         default_data()
+    else:
+        clear_data()
 
 if __name__ == '__main__':
 

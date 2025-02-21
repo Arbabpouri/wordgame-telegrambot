@@ -7,6 +7,7 @@ from .config import BotConfig
 
 
 class Strings:
+    NEXT_STAGE = "🎉 تبریک شما این مرحله رو با موفقیت رد کردید و به مرحله بعد راه یافتید\nهمچنین یدونه بادومم جایزه گرفتی 🥜"
     TRY_AGIEN = "⁉♻ مشکلی پیش امد مجدد درخواست دهید"
     BAD_WORD = "❌ اشتباه است, بیشتر تلاش کن"
     HIGH_LEVEL = "❌ مرحله بالاست و شما به آن نرسیده اید"
@@ -66,6 +67,8 @@ class Strings:
     # ENTER_TXID = f"💰 لطفا txid را وارد کنید : \n\n{CANCEL}"
 
 
+    select_stage = lambda stage_id: f"💢 یک مرحله را انتخاب کنید \n⁉ راهنما : شما مرحله {stage_id} هستید"
+
     @staticmethod
     def bot_stats(users: int, channels: int, stages: int, words: int) -> str:
         return (
@@ -79,7 +82,7 @@ class Strings:
     def my_account(user: User) -> str:
         return (
             f"🔢 شناسه عددی : <code>{user.user_id}</code>\n\n"
-            f"💳 موجودی شما : {user.balance:,} تومان\n\n"
+            f"🥜 بادوم های شما شما : {user.balance:,} دونه بادوم 🥜\n\n"
             f"👥 تعداد زیر مجموعه های شما : {len(user.user_referrals)}"
         )
     

@@ -74,11 +74,14 @@ class CallBackQueryHandlers(HandlerBase):
                 case data if data.startswith(InlineButtonsData.SHOW_STAGES_USER):
                     
                     step = int(data.split('_')[-1])
+                    with Session(engine) as session:
+                        user = session.query(User).filter_by(user_id=int(event.sender_id)).first()
+                        
 
-                    await event.edit(
-                        Strings.SELECT, 
-                        buttons=InlineButtons.show_stages(step=step, admin_panel=False)
-                    )
+                        await event.edit(
+                            Strings.select_stage(user.stage), 
+                            buttons=InlineButtons.show_stages(step=step, admin_panel=False)
+                        )
 
                 case data if data.startswith(InlineButtonsData.SHOW_STAGE_USER):
                     
@@ -393,15 +396,18 @@ class NewMessageGetInformationsHandlers(HandlerBase):
                                 session.refresh(i)
                                 words_sayd = session.query(UserStageStart).filter_by(user=user, is_sayed=True).all()
                                 words_sayd = list(map(lambda word: word.word.word, words_sayd))
+                                text = Strings.show_stage(i.word.stage, word_sayd=words_sayd)
                                 if len(words_sayd) == len(i.stage.stage_words):
                                     if i.stage_id == user.stage:
+                                        user.balance += 1
                                         user.stage += 1
+                                        text = Strings.NEXT_STAGE
                                     buttons = InlineButtons.next_stage(i.stage_id + 1)
                                     del_step(event.sender_id)
                                 else:
                                     buttons = InlineButtons.CANCEL
                                 
-                                await event.reply(Strings.show_stage(i.word.stage, word_sayd=words_sayd), buttons=buttons)
+                                await event.reply(text, buttons=buttons)
                                 break
                         else:
                             await event.reply(Strings.BAD_WORD)
