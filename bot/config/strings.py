@@ -75,7 +75,6 @@ class Strings:
     WORD_ALREADY_EXIST = "🧱 این کلمه قبلا گفته شده است"
     select_stage = lambda stage_id: f"💢 یک مرحله را انتخاب کنید \n⁉ راهنما : شما مرحله {stage_id} هستید"
 
-    
 
     GROUP_HELP = (
         "📃 راهنمای استفاده ربات در گروه : \n\n"
