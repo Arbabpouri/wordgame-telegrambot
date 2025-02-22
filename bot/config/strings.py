@@ -74,19 +74,26 @@ class Strings:
     WORD_ALREADY_EXIST = "🧱 این کلمه قبلا گفته شده است"
     select_stage = lambda stage_id: f"💢 یک مرحله را انتخاب کنید \n⁉ راهنما : شما مرحله {stage_id} هستید"
 
+    
+
     GROUP_HELP = (
         "📃 راهنمای استفاده ربات در گروه : \n\n"
 
         "1️⃣ - دستورات زیر برای شروع بازی جدید است :\n\n"
 
-        f"{map(lambda x: f'`{x}` , ', CommandsOrText.NEW_GAME_COMMANDS_LIST)}\n\n"
+        f'{"\n".join(list(map(lambda x: f"`{x}`", CommandsOrText.NEW_GAME_COMMANDS_LIST)))}\n'
 
-        "2️⃣ دستورات زیر برای گرفتن آمار است :\n\n"
+        "2️⃣ - دستورات زیر برای گرفتن آمار است :\n\n"
 
-        f"{map(lambda x: f'`{x}` , ', CommandsOrText.GROUP_STATS)}\n\n"
+        f'{"\n".join(list(map(lambda x: f"`{x}`", CommandsOrText.GROUP_STATS)))}\n\n'
 
-        f"🆔 [{BotConfig.BOT_USERNAME}]({BotConfig.BOT_USERNAME})"
+        "3️⃣ - دستورات زیر برای گرفتن راهنما است\n\n"
+
+        f'{"\n".join(list(map(lambda x: f"`{x}`", CommandsOrText.HELP)))}\n\n'
+
+        f"🎆 The Best Robot Game With Friends [{BotConfig.BOT_USERNAME}](https://t.me/{BotConfig.BOT_USERNAME}) ✨"
     )
+
 
     @staticmethod
     def bot_stats(users: int, channels: int, stages: int, words: int) -> str:

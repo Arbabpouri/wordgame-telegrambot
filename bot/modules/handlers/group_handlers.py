@@ -174,6 +174,7 @@ class CallBackQueryGroupHandler(HandlerBase):
 
     @staticmethod
     async def cancel_game(event: CallbackQuery.Event) -> None:
+
         data = str(event.data.decode())
 
         if data.startswith(InlineButtonsData.CANCEL_GAME_GROUP):
@@ -191,6 +192,8 @@ class CallBackQueryGroupHandler(HandlerBase):
                     for i in game.users_in_game:
                         session.delete(i)
                     session.delete(game)
+
+                    del_step(event.sender_id)
                     
                     session.commit()
                     await event.edit(Strings.GROUP_GAME_CANCELED)
@@ -258,7 +261,7 @@ class NewMessageGroupHandler(HandlerBase):
                     await event.reply(await Strings.best_members_in_group(members))
 
             case command if command in CommandsOrText.HELP:
-                await event.reply(Strings.GROUP_HELP)
+                await event.reply(Strings.GROUP_HELP, link_preview=False)
 
     @staticmethod
     async def admin(event: Message) -> None:
@@ -341,8 +344,6 @@ class NewMessageGetInformationGroupHandler(HandlerBase):
                             
                             if len(words_sayd) == len(i.stage.stage_words): # end game
 
-                                buttons = None
-
                                 for word in user_in_game.group_game.words_sayd:
                                     session.delete(word)
                                 
@@ -355,25 +356,19 @@ class NewMessageGetInformationGroupHandler(HandlerBase):
                                 show_words = True
 
                             else: # not end
-                                buttons = None
                                 show_words = False
 
-                                await info_message.edit(Strings.show_stage(i.stage, word_sayd=words_sayd, show_words=True), buttons=buttons)
+                                await info_message.edit(Strings.show_stage(i.stage, word_sayd=words_sayd, show_words=True), buttons=InlineButtons.cancel_game_group(group_game.id))
 
                                 # edit main message
                             
                             session.commit()
                             await event.respond(
                                 message=Strings.show_stage(i.stage, word_sayd=words_sayd, show_words=show_words, word=word if not show_words else None), 
-                                buttons=buttons,
                                 reply_to=info_message
                             )
                             
                             break
-
-                    # else:
-
-                    #     await event.reply(Strings.BAD_WORD)
                     
                     session.commit()
 
