@@ -266,6 +266,15 @@ class InlineButtons:
 
     cancel_game_group = lambda game_id: Button.inline(text=InlineButtonString.CANCEL_GAME_GROUP, data=InlineButtonsData.cancel_game_group(game_id))
 
+    PV_GAME_BUTTONS = (
+        (
+            Button.inline(text=InlineButtonString.HELP_WORD_STRING, data=InlineButtonsData.HELP_WORD_STRING_PV),
+        ),
+        (
+            CANCEL,
+        )
+    )
+
     # SEND_FACTOR = (
     #     Button.inline(text=InlineButtonString.SEND_FACTOR, data=InlineButtonsData.SEND_FACTOR),
     # )

@@ -3,6 +3,7 @@ from telethon.events import CallbackQuery
 from telethon.types import PeerChannel, Channel as ChannelInstance
 from telethon.tl.functions.channels import GetFullChannelRequest
 from re import match
+from random import choice
 from modules.handlers.buttons import InlineButtonsData, InlineButtons, TextButtons, TextButtonsString, UrlButtons
 from modules.database import User, Channel, Session, engine, Configs, Stage, Word, UserStageStart
 from modules.handlers.app import client
@@ -68,7 +69,7 @@ class CallBackQueryHandlers(HandlerBase):
 
                         session.commit()
 
-                        await event.edit(Strings.show_stage(stage), buttons=InlineButtons.CANCEL)
+                        await event.edit(Strings.show_stage(stage), buttons=InlineButtons.PV_GAME_BUTTONS)
                     step = Permission(PART=Step.START_STAGE)
                     step_limit[int(event.sender_id)] = step
 
@@ -272,11 +273,47 @@ class CallBackQueryHandlers(HandlerBase):
 
     @staticmethod
     async def cancel_or_help_in_game(event: CallbackQuery.Event) -> None:
+
+        data = str(event.data.decode())
+
         try:
-            if str(event.data.decode()) == InlineButtonsData.CANCEL and del_step(event.sender_id):
+
+            if  data == InlineButtonsData.CANCEL and del_step(event.sender_id):
                 await event.edit(Strings.CANCELED, buttons=TextButtons.START_MENU)
             
-            
+            elif data == InlineButtonsData.HELP_WORD_STRING_PV:
+
+                with Session(engine) as session:
+
+                    user = session.query(User).filter_by(user_id=event.sender_id).first()
+
+                    if user.balance < BotConfig.DEFAULT_HELP_WORD_STRING_PRICE:
+                        await event.answer(Strings.NO_BALANCE(BotConfig.DEFAULT_HELP_WORD_STRING_PRICE))
+                        return 
+
+                    if not user.stage_start:
+                        await event.answer(Strings.RESTART_GAME)
+                        await event.delete()
+                        return
+                    
+                    words_not_sayd = session.query(Word).join(UserStageStart).join(User).filter(UserStageStart.is_sayed == False, User.id == user.id).all()
+                    
+                    if not words_not_sayd:
+                        return
+                    
+                    words_sayd = set(map(lambda x: x.word, words_not_sayd))
+
+                    random_word = choice(list(words_sayd))
+
+                    if random_word:
+
+                        await event.answer(random_word)
+                        user.balance = user.balance - BotConfig.DEFAULT_HELP_WORD_STRING_PRICE
+                        session.commit()
+                        return
+                    
+                    return
+
         except Exception as e:
             print(e)
 
@@ -417,12 +454,10 @@ class NewMessageGetInformationsHandlers(HandlerBase):
                                     del_step(event.sender_id)
                                     
                                 else:
-                                    buttons = InlineButtons.CANCEL
+                                    buttons = InlineButtons.PV_GAME_BUTTONS
                                 
                                 await event.reply(text, buttons=buttons)
                                 break
-                        else:
-                            await event.reply(Strings.BAD_WORD)
                         
                         session.commit()
                                         

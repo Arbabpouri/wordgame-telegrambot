@@ -218,18 +218,16 @@ class CallBackQueryGroupHandler(HandlerBase):
 
                     group_game = session.query(GroupGame).filter_by(id=game_id).first()
 
-                    words_sayd = session.query(WordSaydGroupGame).join(GroupGame).filter(WordSaydGroupGame.is_sayed == True).all()
+                    words_not_sayd = session.query(WordSaydGroupGame).join(GroupGame).filter(WordSaydGroupGame.is_sayed == False).all()
 
                     if not group_game:
                         await event.answer(Strings.RESTART_GAME)
                         await event.delete()
                         return
 
-                    words = set(map(lambda x: x.word, group_game.stage.stage_words))
-                    words_sayd = set(map(lambda x: x.word.word, words_sayd))
-                    non_common_word = words.symmetric_difference(words_sayd)
+                    words_not_sayd = set(map(lambda x: x.word.word, words_not_sayd))
 
-                    random_word = choice(list(non_common_word))
+                    random_word = choice(list(words_not_sayd))
 
                     if random_word:
                         await event.answer(random_word)
