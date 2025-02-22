@@ -1,6 +1,6 @@
 from telethon.custom import Message
 from telethon.events import CallbackQuery
-from random import randint
+from random import randint, choice
 from sqlalchemy import or_
 
 from config.strings import Strings
@@ -10,6 +10,7 @@ from modules.handlers.buttons import CommandsOrText, InlineButtons, InlineButton
 from modules.database import Session, engine, User, Group, UserInGroup, Word, WordSaydGroupGame, GroupGame, UserStartGameInGroup, Stage
 from modules.handlers.utils import is_group_admin, check_join, del_step
 from modules.handlers.step import step_group_limit, Permission, Step
+from config.config import BotConfig
 
 
 class CallBackQueryGroupHandler(HandlerBase):
@@ -164,9 +165,10 @@ class CallBackQueryGroupHandler(HandlerBase):
                         session.commit()
                         
                         
-                        await event.edit(Strings.show_stage(game.stage), buttons=InlineButtons.cancel_game_group(game_id))
+                        await event.edit(Strings.show_stage(game.stage), buttons=InlineButtons.group_started_game(game_id))
                     else:
                         await event.answer(Strings.NOT_ACCESS)
+
 
     @staticmethod
     async def admin(event: CallbackQuery.Event) -> None:
@@ -200,6 +202,42 @@ class CallBackQueryGroupHandler(HandlerBase):
 
                 else:
                     await event.answer(Strings.NOT_ACCESS)
+        
+        elif data.startswith(InlineButtonsData.HELP_WORD_STRING_GROUP):
+
+            with Session(engine) as session:
+
+                    user = session.query(User).filter_by(user_id=event.sender_id).first()
+
+                    if user.balance < BotConfig.DEFAULT_HELP_WORD_STRING_PRICE:
+                        await event.answer(Strings.NO_BALANCE)
+                        return
+                    
+                    game_id = int(data.split('_')[-1])
+
+                    group_game = session.query(GroupGame).filter_by(id=game_id).first()
+
+                    words_sayd = session.query(WordSaydGroupGame).join(GroupGame).filter(WordSaydGroupGame.is_sayed == True).all()
+
+                    if not group_game:
+                        await event.answer(Strings.RESTART_GAME)
+                        await event.delete()
+                        return
+
+                    words = set(map(lambda x: x.word, group_game.stage.stage_words))
+                    words_sayd = set(map(lambda x: x.word.word, words_sayd))
+                    non_common_word = words.symmetric_difference(words_sayd)
+
+                    random_word = choice(list(non_common_word))
+
+                    if random_word:
+                        await event.answer(random_word)
+                        user.balance = user.balance - BotConfig.DEFAULT_HELP_WORD_STRING_PRICE
+                        session.commit
+                        return
+                    return
+
+                    
 
 
 class NewMessageGroupHandler(HandlerBase):
@@ -358,7 +396,7 @@ class NewMessageGetInformationGroupHandler(HandlerBase):
                             else: # not end
                                 show_words = False
 
-                                await info_message.edit(Strings.show_stage(i.stage, word_sayd=words_sayd, show_words=True), buttons=InlineButtons.cancel_game_group(group_game.id))
+                                await info_message.edit(Strings.show_stage(i.stage, word_sayd=words_sayd, show_words=True), buttons=InlineButtons.group_started_game(group_game.id))
 
                                 # edit main message
                             

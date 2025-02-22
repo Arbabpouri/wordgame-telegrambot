@@ -101,8 +101,12 @@ class InlineButtonsData:
     START_STAGE = "START_STAGE_"
     START_GAME_GROUP = "START_GAME_GROUP_"
     CANCEL_GAME_GROUP = "CANCEL_GAME_GROUP_"
+    HELP_WORD_STRING_GROUP = "HELP_WORD_STRING_GROUP_"
+    HELP_WORD_STRING_PV = "HELP_WORD_STRING_PV"
+
     # acc_pay = lambda user_id: f"{InlineButtonsData.ACC_PAY}{user_id}"
     # reject_pay = lambda user_id: f"{InlineButtonsData.REJECT_PAY}{user_id}"
+    help_word_string_group = lambda game_id: f"{InlineButtonsData.HELP_WORD_STRING_GROUP}{game_id}"
     join_game = lambda game_id: f"{InlineButtonsData.JOIN_GAME}{game_id}"
     left_game = lambda game_id: f"{InlineButtonsData.LEFT_GAME}{game_id}"
     cancel_game_group = lambda game_id: f"{InlineButtonsData.CANCEL_GAME_GROUP}{game_id}"
@@ -151,6 +155,7 @@ class InlineButtonString:
     START_STAGE = "‼ شروع مرحله ‼"
     EDIT_STAGE = "🔷 تغییر"
     CANCEL = "📛 پشیمان شدم 📛"
+    HELP_WORD_STRING = "⚖ راهنمای یک کلمه"
 
     BACK = "📍 | بازگشت"
     JOIN_GAME = "➕ منم بازی ➕"
@@ -259,9 +264,7 @@ class InlineButtons:
         InlineButtons.BACK_TO_STAGES,
     )
 
-    cancel_game_group = lambda game_id: (
-        Button.inline(text=InlineButtonString.CANCEL_GAME_GROUP, data=InlineButtonsData.cancel_game_group(game_id)),
-    )
+    cancel_game_group = lambda game_id: Button.inline(text=InlineButtonString.CANCEL_GAME_GROUP, data=InlineButtonsData.cancel_game_group(game_id))
 
     # SEND_FACTOR = (
     #     Button.inline(text=InlineButtonString.SEND_FACTOR, data=InlineButtonsData.SEND_FACTOR),
@@ -287,8 +290,21 @@ class InlineButtons:
             (
                 Button.inline(text=InlineButtonString.START_GAME_GROUP, data=InlineButtonsData.start_game_group(game_id)),
             ),
-            InlineButtons.cancel_game_group(game_id)
+            (
+                Button.inline(text=InlineButtonString.CANCEL_GAME_GROUP, data=InlineButtonsData.cancel_game_group(game_id)),
+            ),
     )
+
+    @staticmethod
+    def group_started_game(game_id: int) -> Tuple[Tuple[Button]]:
+        return (
+            (
+                Button.inline(text=InlineButtonString.HELP_WORD_STRING, data=InlineButtonsData.help_word_string_group(game_id=game_id)),
+            ),
+            (
+                Button.inline(text=InlineButtonString.CANCEL_GAME_GROUP, data=InlineButtonsData.cancel_game_group(game_id)),
+            ),
+        )
 
 
     @staticmethod

@@ -49,6 +49,7 @@ class Strings:
     GROUP_GAME_CANCELED = "💢 بازی توسط ادمین/سازنده بازی, کنسل شد 💔"
     NOT_ACCESS = "❌ شما دسترسی ندارید 🚫"
     NOT_PLAYER = "👥 بازی کنی برای شروع وجود ندارد"
+    NO_BALANCE = lambda price: f"⁉ شما موجودی ندارید, هزینه آن {price} بادوم است"
     
     
     # GET_PAY = f"💰 لطفا TXID تراکنش یا اسکرین شات ارسال را ارسال کنید و منتظر تایید باشید\n\n{CANCEL}"
