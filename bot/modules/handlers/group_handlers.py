@@ -174,6 +174,7 @@ class CallBackQueryGroupHandler(HandlerBase):
     async def admin(event: CallbackQuery.Event) -> None:
         pass
 
+
     @staticmethod
     async def cancel_game(event: CallbackQuery.Event) -> None:
 
@@ -210,7 +211,7 @@ class CallBackQueryGroupHandler(HandlerBase):
                     user = session.query(User).filter_by(user_id=event.sender_id).first()
 
                     if user.balance < BotConfig.DEFAULT_HELP_WORD_STRING_PRICE:
-                        await event.answer(Strings.NO_BALANCE)
+                        await event.answer(Strings.NO_BALANCE(BotConfig.DEFAULT_HELP_WORD_STRING_PRICE))
                         return
                     
                     game_id = int(data.split('_')[-1])
@@ -233,12 +234,10 @@ class CallBackQueryGroupHandler(HandlerBase):
                     if random_word:
                         await event.answer(random_word)
                         user.balance = user.balance - BotConfig.DEFAULT_HELP_WORD_STRING_PRICE
-                        session.commit
+                        session.commit()
                         return
                     return
-
-                    
-
+       
 
 class NewMessageGroupHandler(HandlerBase):
 
@@ -299,6 +298,7 @@ class NewMessageGroupHandler(HandlerBase):
                     await event.reply(await Strings.best_members_in_group(members))
 
             case command if command in CommandsOrText.HELP:
+                
                 await event.reply(Strings.GROUP_HELP, link_preview=False)
 
     @staticmethod

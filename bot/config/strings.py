@@ -157,7 +157,7 @@ class Strings:
     @staticmethod
     def referral_bonus(invited_user_id: int, amount: int) -> str:
         return (
-            f"💰 کاربر عزیز شما زیر مجموعه جدید گرفتید به ایدی <code>{invited_user_id}</code> و مقدار {amount:,} به شما داده شد"
+            f"💰 کاربر عزیز شما زیر مجموعه جدید گرفتید به ایدی <code>{invited_user_id}</code> و مقدار {amount:,} بادوم به شما داده شد"
         )
     
     @staticmethod
