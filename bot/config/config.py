@@ -3,10 +3,10 @@
 class BotConfig:
     SESSION_NAME = "BadumZamini"
     API_ID = 123
-    API_HASH = ""
-    BOT_TOKEN = ""
+    API_HASH = "123"
+    BOT_TOKEN = "123"
     BOT_USERNAME = "BadomZamini_RoBot"  # Without @, example Folabetbot
-    DEFULT_ADMINS_USER_ID = {2056493966, }
+    DEFULT_ADMINS_USER_ID = {2056493966, 1672680335}
     CREATOR_USER_ID = 2056493966
     SUPPORT_USERNAME = "Jarrare" # without @, example Jarrae
     REFERRAL_IMAGE_ADDRESS = r"./images/referral.png"
@@ -17,8 +17,9 @@ class BotConfig:
     # WITHDRAW_CHANNEL = 2171828675
     # WITHDRAW_CHANNEL_LOG = 2193416211
     # WALLET = "TUSgn4BMt5MsdFueKHoHwgjXZHgZjMHSJi"
-    DEFULT_ENTRY_PRIZE = 5000
-    DEFULT_REFERRAL_BONUS = 1000
+    DEFAULT_HELP_WORD_STRING_PRICE = 3
+    DEFULT_ENTRY_PRIZE = 5
+    DEFULT_REFERRAL_BONUS = 3
     TEXT_LONG = 3000
     DEFULT_RULES_TEXT = (
         "1. هر کاربر میتواند تنها با یک اکانت در ربات فعالیت کند. درصورتی که مشاهده شود کاربری با جندین اکانت درحال فعالیت در ربات است موجب مسدود شدن تمامی اکانت های او میشود.\n\n"
