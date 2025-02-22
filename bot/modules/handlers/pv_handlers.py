@@ -271,10 +271,12 @@ class CallBackQueryHandlers(HandlerBase):
 
 
     @staticmethod
-    async def cancel(event: CallbackQuery.Event) -> None:
+    async def cancel_or_help_in_game(event: CallbackQuery.Event) -> None:
         try:
             if str(event.data.decode()) == InlineButtonsData.CANCEL and del_step(event.sender_id):
                 await event.edit(Strings.CANCELED, buttons=TextButtons.START_MENU)
+            
+            
         except Exception as e:
             print(e)
 

@@ -24,13 +24,13 @@ def main():
     client.add_event_handler(callback=NewMessageGetInformationGroupHandler.user, event=NewMessage(func=get_information_user_group))
     client.add_event_handler(callback=NewMessageGroupHandler.user, event=NewMessage(func=user_move_text_group))
     client.add_event_handler(callback=CallBackQueryGroupHandler.user, event=CallbackQuery(func=user_move_inline_group))
-    client.add_event_handler(callback=CallBackQueryGroupHandler.cancel_game, event=CallbackQuery())
+    client.add_event_handler(callback=CallBackQueryGroupHandler.cancel_or_help_group_game, event=CallbackQuery())
 
     # client.add_event_handler(callback=CallBackQueryGroupHandler.admin, event=NewMessage(func=user_move_text_group))
     
 
     # private chat hendlers
-    client.add_event_handler(callback=CallBackQueryHandlers.cancel, event=CallbackQuery(func=lambda e: e.is_private))
+    client.add_event_handler(callback=CallBackQueryHandlers.cancel_or_help_in_game, event=CallbackQuery(func=lambda e: e.is_private))
     client.add_event_handler(callback=NewMessageHandlers.cancel, event=NewMessage(func=lambda e: e.is_private))
     client.add_event_handler(callback=NewMessageGetInformationsHandlers.user, event=NewMessage(func=get_informations_user))
     client.add_event_handler(callback=NewMessageGetInformationsHandlers.admin, event=NewMessage(func=get_informations_admin))

@@ -176,7 +176,7 @@ class CallBackQueryGroupHandler(HandlerBase):
 
 
     @staticmethod
-    async def cancel_game(event: CallbackQuery.Event) -> None:
+    async def cancel_or_help_group_game(event: CallbackQuery.Event) -> None:
 
         data = str(event.data.decode())
 
