@@ -101,13 +101,35 @@ async def add_user(user_id: int, invited_by_user_id: int | None = None) -> None:
                
 
 # del user from step
-def del_step(user_id: int) -> bool:
-    if int(user_id) in step_limit:
+def del_step(user_id: int, in_pv: bool = True ,game_id: int | None = None, group_id: int | None = None) -> bool:
+
+    if in_pv and int(user_id) in step_limit.keys():
         del step_limit[int(user_id)]
         return True
-    elif int(user_id) in step_group_limit:
-        del step_group_limit[int(user_id)]
+    
+    elif not in_pv and int(user_id) in step_group_limit.keys():
+
+        if game_id:
+
+            for i in step_group_limit[int(user_id)]:
+                if i.GAME_ID == game_id:
+                    step_group_limit[int(user_id)].remove(i)
+                    break
+        
+        elif group_id:
+            for i in step_group_limit[int(user_id)]:
+                if i.GAME_GROUP == group_id:
+                    step_group_limit[int(user_id)].remove(i)
+                    break
+
+        else:
+            del step_group_limit[int(user_id)]
+
+        if not step_group_limit[int(user_id)]:
+            del step_group_limit[int(user_id)]
+                    
         return True
+    
     return False
 
 

@@ -11,6 +11,7 @@ class Permission(BaseModel):
     WORDS: list | None = None
     STAGE_ID: int | None = None
     GAME_ID: int | None = None
+    GAME_GROUP: int | None = None
     
 
 

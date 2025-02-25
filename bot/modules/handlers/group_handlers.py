@@ -127,6 +127,7 @@ class CallBackQueryGroupHandler(HandlerBase):
                         await event.answer(Strings.YOU_NOT_IN_GAME)
                     
             case data if data.startswith(InlineButtonsData.START_GAME_GROUP):
+
                 game_id = int(data.split("_")[-1])
                 
                 with Session(engine) as session:
@@ -142,6 +143,7 @@ class CallBackQueryGroupHandler(HandlerBase):
                         await event.answer(Strings.NOT_PLAYER)
                         return
                     elif await is_group_admin(event.chat_id, event.sender_id) or game.game_creator.user_id == event.sender_id:
+
                         for user in game.users_in_game:
 
                             check_user = (
@@ -152,9 +154,17 @@ class CallBackQueryGroupHandler(HandlerBase):
                             )
 
                             if check_user:
-                                session.delete(check_user)
-                            else:
-                                step_group_limit[user.user_in_group.user.user_id] = Permission(PART=Step.GET_WORD_GROUP_GAME, GAME_ID=game_id)
+                                session.delete(user)
+                                continue
+                            
+                            limits: list = step_group_limit.get(int(user.user_in_group.user.user_id), [])
+                            obj = Permission(PART=Step.GET_WORD_GROUP_GAME, GAME_ID=int(game_id), GAME_GROUP=event.chat_id)
+                            limits.append(obj)
+                            step_group_limit[int(user.user_in_group.user.user_id)] = limits
+
+                            # else:
+                                
+                                # step_group_limit[int(event.sender_id)] = [Permission(PART=Step.GET_WORD_GROUP_GAME, GAME_ID=int(game_id), GAME_GROUPS=[event.chat_id]),]
 
                         
                         for word in game.stage.stage_words:
@@ -194,9 +204,8 @@ class CallBackQueryGroupHandler(HandlerBase):
                         session.delete(word)
                     for i in game.users_in_game:
                         session.delete(i)
+                        del_step(user_id=i.user_in_group.user.user_id, in_pv=False, game_id=int(game_id))
                     session.delete(game)
-
-                    del_step(event.sender_id)
                     
                     session.commit()
                     await event.edit(Strings.GROUP_GAME_CANCELED)
@@ -312,8 +321,15 @@ class NewMessageGetInformationGroupHandler(HandlerBase):
         info: Permission = step_group_limit.get(event.sender_id)
 
         if not info:
-            del_step(event.sender_id)
+            del_step(user_id=event.sender_id, in_pv=False, group_id=event.chat_id)
             return
+        
+        for i in info:
+            if i.GAME_GROUP == event.chat_id:
+                info = i
+                break
+        else:
+            del_step(event.sender_id, in_pv=False, group_id=event.chat_id)
 
         match (info.PART):
 
@@ -386,7 +402,7 @@ class NewMessageGetInformationGroupHandler(HandlerBase):
                                 for user in user_in_game.group_game.users_in_game:
                                     
                                     session.delete(user)
-                                    del_step(user.user_in_group.user.user_id)
+                                    del_step(user_id=user.user_in_group.user.user_id, in_pv=False, game_id=group_game.id)
                                 
                                 session.delete(group_game)
                                 show_words = True

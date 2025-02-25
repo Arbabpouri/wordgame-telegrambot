@@ -22,8 +22,8 @@ def is_ban(user_id: int) -> bool:
 
 async def user_move_text(event) -> bool:
     return (
-        (event.message.message == "/start" or event.sender_id not in step_limit.keys()) and 
         event.is_private and 
+        (event.message.message == "/start" or event.sender_id not in step_limit.keys()) and 
         not is_ban(event.sender_id)
     )
 
@@ -48,34 +48,35 @@ async def admin_move_inline(event) -> bool:
 
 async def get_informations_user(event) -> bool:
     return (
-        int(event.sender_id) in step_limit and
         event.is_private and
+        int(event.sender_id) in step_limit and
         not is_ban(event.sender_id)
     )
 
 async def get_informations_admin(event) -> bool:
     return (
+        event.is_private and
         int(event.sender_id) in step_limit and
         is_admin(user_id=event.sender_id) and 
-        event.is_private and
         not is_ban(event.sender_id)
     )
 
 async def user_move_text_group(event) -> bool:
     return (
-        event.sender_id not in step_group_limit.keys() and 
-        event.is_group
+        event.is_group and
+        event.sender_id not in step_group_limit.keys()
     )
 
 async def get_information_user_group(event) -> bool:
     return (
+        event.is_group and 
         event.sender_id in step_group_limit.keys() and 
-        event.is_group
+        event.chat_id in [i.GAME_GROUP for i in step_group_limit[event.sender_id]]
     )
 
 
 async def user_move_inline_group(event) -> bool:
     return (
-        event.sender_id not in step_group_limit.keys() and 
-        event.is_group
+        event.is_group and
+        event.sender_id not in step_group_limit.keys()
     )
