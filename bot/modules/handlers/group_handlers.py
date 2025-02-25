@@ -161,11 +161,6 @@ class CallBackQueryGroupHandler(HandlerBase):
                             obj = Permission(PART=Step.GET_WORD_GROUP_GAME, GAME_ID=int(game_id), GAME_GROUP=event.chat_id)
                             limits.append(obj)
                             step_group_limit[int(user.user_in_group.user.user_id)] = limits
-
-                            # else:
-                                
-                                # step_group_limit[int(event.sender_id)] = [Permission(PART=Step.GET_WORD_GROUP_GAME, GAME_ID=int(game_id), GAME_GROUPS=[event.chat_id]),]
-
                         
                         for word in game.stage.stage_words:
                             add_word = WordSaydGroupGame(game=game, word=word)
