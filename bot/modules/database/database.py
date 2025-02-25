@@ -112,7 +112,8 @@ class Configs(Base):
     referral_bonus: Mapped[int] = mapped_column(Integer, default=BotConfig.DEFULT_REFERRAL_BONUS)
 
 
-engine = create_engine("sqlite:///database.db", echo=False, pool_size=60, max_overflow=35, pool_timeout=120.0)
+engine = create_engine("sqlite:///database.db", echo=False, pool_size=60, max_overflow=35, pool_timeout=120.0, connect_args={'check_same_thread': False})
+
 
 def clear_data() -> None:
     with Session(engine) as session:
@@ -125,6 +126,7 @@ def clear_data() -> None:
             session.delete(game)
         session.commit()
 
+
 def create_table() -> None:
     Base.metadata.create_all(bind=engine)
 
@@ -134,9 +136,17 @@ def default_data() -> None:
     with Session(bind=engine) as session:
 
         for admin in BotConfig.DEFULT_ADMINS_USER_ID:
-            session.add(User(user_id=admin, is_admin=True))
+            get_admin = session.query(User).filter_by(user_id=admin).first()
+            if not get_admin:
+                session.add(User(user_id=admin, is_admin=True))
+            elif not get_admin.is_admin:
+                get_admin.is_admin = True
+        
+        configs = session.query(Configs).first()
 
-        configs = Configs()
+        if not configs:
 
-        session.add_all([configs, ])
+            configs = Configs()
+            session.add(configs)
+
         session.commit()

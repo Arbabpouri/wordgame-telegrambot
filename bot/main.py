@@ -46,6 +46,8 @@ def main():
 
 # for create database and add default data
 def check_db() -> None:
+
+    default_data()
         
     if not os.path.exists(r"./database.db"):
         create_table()
