@@ -115,11 +115,11 @@ class Strings:
     @staticmethod
     def referral_banner(user_id: int, referral_info: Configs) -> str:
         return (
-            "⚠️ با تاس🎲 انداختن پول در بیار!\n\n"
+            "⚠️ با دوستات بازی کن و لذت ببر\n\n"
 
-            "ربات زیر با تاس🎲 انداختن پول میده باورت میشه؟ :)\n\n"
+            "میتونی هم با ربات بازی کنی و هم توی گروه با دوستات بازی کنی :)\n\n"
 
-            f"🎁 به کاربرای جدید هم {referral_info.entry_prize:,} تومان هدیه خوش آمدگویی میده از دستش نده 🥳👇\n\n"
+            f"🎁 به کاربرای جدید هم {referral_info.entry_prize:,} بادوم زمینی هدیه خوش آمدگویی میده از دستش نده 🥳👇\n\n"
 
             f"https://t.me/{BotConfig.BOT_USERNAME}/?start={user_id}"
         )
@@ -127,7 +127,7 @@ class Strings:
     @staticmethod
     def referral_reply(user: User, referral_info: Configs) -> str:
         return (
-            f"⚠️ بنر بالا را برای دوستانتان ارسال کنید و به ازای هر شخصی که با لینک شما در ربات عضو شود {referral_info.referral_bonus:,} تومان اعتبار هدیه دریافت خواهید کرد.\n\n"
+            f"⚠️ بنر بالا را برای دوستانتان ارسال کنید و به ازای هر شخصی که با لینک شما در ربات عضو شود {referral_info.referral_bonus:,} بادوم زمینی هدیه دریافت خواهید کرد.\n\n"
 
             f"👥 تعداد زیرمجموعه شما: {len(user.user_referrals)}"
         )
