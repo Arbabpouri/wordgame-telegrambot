@@ -386,7 +386,7 @@ class NewMessageGetInformationGroupHandler(HandlerBase):
 
                             if not info_message:
 
-                                info_message = await event.respond(Strings.show_stage(i.stage, word_sayd=words_sayd))
+                                info_message = await event.respond(Strings.show_stage(i.stage, word_sayd=words_sayd), buttons=InlineButtons.group_started_game(game_id=group_game.id))
                                 group_game.stage_status_message_id = info_message.id
                             
                             if len(words_sayd) == len(i.stage.stage_words): # end game

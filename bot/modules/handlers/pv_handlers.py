@@ -67,9 +67,11 @@ class CallBackQueryHandlers(HandlerBase):
                             user_start_stage = UserStageStart(user=user, stage=stage, word=word)
                             session.add(user_start_stage)
 
+                        main_message = await event.edit(Strings.show_stage(stage), buttons=InlineButtons.PV_GAME_BUTTONS)
+
+                        user.start_stage_text_id = main_message.id
                         session.commit()
 
-                        await event.edit(Strings.show_stage(stage), buttons=InlineButtons.PV_GAME_BUTTONS)
                     step = Permission(PART=Step.START_STAGE)
                     step_limit[int(event.sender_id)] = step
 
@@ -435,14 +437,31 @@ class NewMessageGetInformationsHandlers(HandlerBase):
                         for i in user.stage_start:
 
                             if word == i.word.word:
+
+                                if i.is_sayed:
+                                    
+                                    await event.reply(Strings.WORD_ALREADY_EXIST)
+                                    return
+                                
                                 i.is_sayed = True
+
                                 session.commit()
                                 session.refresh(i)
+
                                 words_sayd = session.query(UserStageStart).filter_by(user=user, is_sayed=True).all()
                                 words_sayd = list(map(lambda word: word.word.word, words_sayd))
+
                                 text = Strings.show_stage(i.word.stage, word_sayd=words_sayd)
 
-                                if len(words_sayd) == len(i.stage.stage_words):
+                                info_message = await client.get_messages(event.chat, ids=user.start_stage_text_id)
+
+                                if not info_message:
+
+                                    info_message = await event.respond(Strings.show_stage(i.stage, word_sayd=words_sayd), buttons=InlineButtons.PV_GAME_BUTTONS)
+                                    user.start_stage_text_id = info_message.id
+                                    session.commit()
+
+                                if len(words_sayd) == len(i.stage.stage_words):  # end game
 
                                     if i.stage_id == user.stage:
 
@@ -451,12 +470,22 @@ class NewMessageGetInformationsHandlers(HandlerBase):
                                         text = Strings.NEXT_STAGE
 
                                     buttons = InlineButtons.next_stage(i.stage_id + 1)
+                                    show_words = True
                                     del_step(event.sender_id)
+
+                                    await info_message.delete()
                                     
                                 else:
-                                    buttons = InlineButtons.PV_GAME_BUTTONS
+
+                                    show_words = False
+                                    buttons = None
                                 
-                                await event.reply(text, buttons=buttons)
+                                await event.respond(
+                                    message=Strings.show_stage(i.stage, word_sayd=words_sayd, show_words=show_words, word=word if not show_words else None), 
+                                    reply_to=info_message,
+                                    buttons=buttons
+                                )
+
                                 break
                         
                         session.commit()
