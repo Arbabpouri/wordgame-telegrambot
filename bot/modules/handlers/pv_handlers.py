@@ -67,7 +67,7 @@ class CallBackQueryHandlers(HandlerBase):
                             user_start_stage = UserStageStart(user=user, stage=stage, word=word)
                             session.add(user_start_stage)
 
-                        main_message = await event.edit(Strings.show_stage(stage), buttons=InlineButtons.PV_GAME_BUTTONS)
+                        main_message = await event.edit(Strings.show_stage(stage, show_words=False), buttons=InlineButtons.PV_GAME_BUTTONS)
 
                         user.start_stage_text_id = main_message.id
                         session.commit()
