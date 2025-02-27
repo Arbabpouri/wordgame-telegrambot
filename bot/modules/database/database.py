@@ -20,6 +20,7 @@ class User(Base):
     invited_by: Mapped[int] = mapped_column(Integer, ForeignKey("users.id"), nullable=True, default=None)
     referrals: Mapped[List["User"]] = relationship('User', remote_side='User.id', backref=backref('user_referrals'))
     stage_start: Mapped[List["UserStageStart"]] = relationship("UserStageStart", back_populates="user")
+    start_stage_text_id : Mapped[int] = mapped_column(default=None, nullable=True)
     groups_joined: Mapped[List["UserInGroup"]] = relationship("UserInGroup", back_populates="user")
     games_created: Mapped[List["GroupGame"]] = relationship("GroupGame", back_populates="game_creator")
 
