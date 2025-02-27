@@ -248,10 +248,14 @@ class Strings:
 
         for i, user in enumerate(users, 1):
 
-            user_info = await client.get_entity(PeerUser(user.user_id))
-            point = user.balance + user.groups_point + user.stage
-            mention = f"[{user_info.first_name}](https://t.me/{user_info.username})" if user_info.username else user_info.first_name
-            text += f"{i} ) {mention} ➡ {point} امتیاز 🍻\n"
+            try:
+
+                user_info = await client.get_entity(PeerUser(user.user_id))
+                point = user.balance + user.groups_point + user.stage
+                mention = f"[{user_info.first_name}](https://t.me/{user_info.username})" if user_info.username else user_info.first_name
+                text += f"{i} ) {mention} ➡ {point} امتیاز 🍻\n"
+            
+            except: pass
 
         text += "\n\n💥 با تلاش هیچ چیز غیر ممکن نیست"
 
