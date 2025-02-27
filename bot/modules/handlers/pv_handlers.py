@@ -463,25 +463,26 @@ class NewMessageGetInformationsHandlers(HandlerBase):
 
                                 if len(words_sayd) == len(i.stage.stage_words):  # end game
 
+                                    await info_message.edit(Strings.show_stage(i.stage, word_sayd=words_sayd, show_words=True), buttons=None)
+
                                     if i.stage_id == user.stage:
 
                                         user.balance += 1
                                         user.stage += 1
-                                        text = Strings.NEXT_STAGE
+                                    
+                                    text = Strings.NEXT_STAGE
 
                                     buttons = InlineButtons.next_stage(i.stage_id + 1)
-                                    show_words = True
                                     del_step(event.sender_id)
-
-                                    await info_message.delete()
                                     
-                                else:
+                                else: # not end
 
-                                    show_words = False
+                                    text = Strings.show_stage(i.stage, word_sayd=words_sayd, show_words=False, word=word)
                                     buttons = None
+                                    await info_message.edit(Strings.show_stage(i.stage, word_sayd=words_sayd, show_words=True), buttons=InlineButtons.PV_GAME_BUTTONS)
                                 
                                 await event.respond(
-                                    message=Strings.show_stage(i.stage, word_sayd=words_sayd, show_words=show_words, word=word if not show_words else None), 
+                                    message=text, 
                                     reply_to=info_message,
                                     buttons=buttons
                                 )
