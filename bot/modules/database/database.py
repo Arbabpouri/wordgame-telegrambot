@@ -12,8 +12,8 @@ class User(Base):
     __tablename__ = "users"
     user_id: Mapped[int] = mapped_column(unique=True)
     balance: Mapped[int] = mapped_column(default=BotConfig.DEFULT_ENTRY_PRIZE)
-    point: Mapped[int] = mapped_column(default=0)
     stage: Mapped[int]  = mapped_column(default=1)
+    groups_point: Mapped[int] = mapped_column(default=0, nullable=False, server_default="0")
     is_admin: Mapped[bool] = mapped_column(default=False)
     is_ban: Mapped[bool] = mapped_column(default=False)
     referral_active: Mapped[bool] = mapped_column(nullable=True, default=None)

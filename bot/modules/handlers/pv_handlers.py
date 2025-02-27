@@ -383,6 +383,13 @@ class NewMessageHandlers(HandlerBase):
                 case TextButtonsString.BACK_TO_START:
                     await client.send_message(entity=event.chat_id, message=Strings.BACKED, buttons=TextButtons.START_MENU)
 
+                case TextButtonsString.BESTS:
+                    
+                    with Session(engine) as session:
+                        
+                        users = session.query(User).order_by(-User.balance, -User.groups_point, -User.stage).limit(20).all()
+
+                        await event.reply(await Strings.bests(users=users), link_preview=False)
         
         except Exception as e:
             print(e)

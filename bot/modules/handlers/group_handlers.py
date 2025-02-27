@@ -374,6 +374,7 @@ class NewMessageGetInformationGroupHandler(HandlerBase):
                             
                                 get_word.is_sayed = True
                                 user_in_group.point_in_group += 1
+                                user_in_group.user.groups_point += 1
 
                                 session.commit()
 

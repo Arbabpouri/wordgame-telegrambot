@@ -18,6 +18,7 @@ class TextButtonsString:
     BACK_TO_START = "🔙|بازگشت به منو|🔙"
     ACCEPT = "✔|تایید|✔"
     GAME = "🎮| بازی |🎮"
+    BESTS = "💥|نفرات برتر|💥"
 
 
 class TextButtons:
@@ -31,7 +32,8 @@ class TextButtons:
             Button.text(text=TextButtonsString.DEPOSIT_PANEL, resize=True, single_use=True),
         ),
         (
-            Button.text(text=TextButtonsString.HELP, resize=True, single_use=False),
+            Button.text(text=TextButtonsString.HELP, resize=True, single_use=True),
+            Button.text(text=TextButtonsString.BESTS, resize=True, single_use=True),
             Button.text(text=TextButtonsString.RULES, resize=True, single_use=True),
         ),
         (
@@ -303,6 +305,7 @@ class InlineButtons:
                 Button.inline(text=InlineButtonString.CANCEL_GAME_GROUP, data=InlineButtonsData.cancel_game_group(game_id)),
             ),
     )
+
 
     @staticmethod
     def group_started_game(game_id: int) -> Tuple[Tuple[Button]]:

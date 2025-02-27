@@ -235,8 +235,25 @@ class Strings:
         for i, user in enumerate(users, 1):
 
             user_info = await client.get_entity(PeerUser(user.user.user_id))
-            text += f"{i} ) [{user_info.first_name}](tg://user?id={user_info.id}) -> {user.point_in_group} امتیاز 🍻\n"
+            text += f"{i} ) [{user_info.first_name}](tg://user?id={user_info.id}) ➡ {user.point_in_group} امتیاز 🍻\n"
 
         text += "\n\n💥 با تلاش هیچ چیز غیر ممکن نیست"
 
         return text
+    
+    @staticmethod
+    async def bests(users: Iterable[User]) -> str:
+
+        text = f"⚡ {len(users)} نفر برتر ربات\n"
+
+        for i, user in enumerate(users, 1):
+
+            user_info = await client.get_entity(PeerUser(user.user_id))
+            point = user.balance + user.groups_point + user.stage
+            mention = f"[{user_info.first_name}](https://t.me/{user_info.username})" if user_info.username else user_info.first_name
+            text += f"{i} ) {mention} ➡ {point} امتیاز 🍻\n"
+
+        text += "\n\n💥 با تلاش هیچ چیز غیر ممکن نیست"
+
+        return text
+     
