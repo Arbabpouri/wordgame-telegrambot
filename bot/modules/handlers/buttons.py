@@ -2,7 +2,7 @@ from telethon import Button
 from typing import List, Tuple, Iterable, Optional
 
 from config.config import BotConfig
-from modules.database.database import Session, Configs, engine, Channel, Stage
+from modules.database.database import Session, Configs, engine, Channel, Stage, User
 
 # region TextButton
 
@@ -158,7 +158,7 @@ class InlineButtonString:
     EDIT_STAGE = "🔷 تغییر"
     CANCEL = "📛 پشیمان شدم 📛"
     HELP_WORD_STRING = "⚖ راهنمای یک کلمه"
-
+    LAST_STAGE = "🧨 مرحله کنونی"
     BACK = "📍 | بازگشت"
     JOIN_GAME = "➕ منم بازی ➕"
     LEFT_GAME = "➖ بازی نمیکنم ➖"
@@ -166,6 +166,7 @@ class InlineButtonString:
     START_GAME_GROUP = "✔ شروع کردن بازی ✔"
     STAGE_NUMBER = lambda number : f"⁉{number}"
     next_stage = lambda stage: f"⏭ مرحله {stage}"
+
 
 
 class InlineButtons:
@@ -348,13 +349,15 @@ class InlineButtons:
         
 
     @staticmethod
-    def show_stages(step: Optional[int] = 1, admin_panel: Optional[bool] = True) -> list[list[Button]]:
+    def show_stages(user_id: int, step: Optional[int] = 1, admin_panel: Optional[bool] = True) -> list[list[Button]]:
 
         show_stage = InlineButtonsData.show_stage_admin if admin_panel else InlineButtonsData.show_stage_user
         show_stages = InlineButtonsData.show_stages_admin if admin_panel else InlineButtonsData.show_stages_user
 
         with Session(engine) as session:
+            last_stage = session.query(User).filter_by(user_id=int(user_id)).first().stage
             stages = list(session.query(Stage).filter(Stage.id >= step, Stage.id <= step + BotConfig.PAGINATION).all())
+
         
         next_page = step + BotConfig.PAGINATION if len(stages) >= BotConfig.PAGINATION else 1
         stages = stages[: BotConfig.PAGINATION]
@@ -385,6 +388,12 @@ class InlineButtons:
             buttons[row].append(
                 Button.inline(text=InlineButtonString.NEXT_PAGE, data=show_stages(next_page))        
             )
+
+        buttons.append(
+            (
+                Button.inline(text=InlineButtonString.LAST_STAGE, data=InlineButtonsData.show_stage_user(stage=last_stage)),
+            )
+        )
         
         if admin_panel:
 
@@ -395,6 +404,8 @@ class InlineButtons:
             )
         
             buttons.append(InlineButtons.BACK_TO_ADMIN)
+
+        
         return buttons
 
 

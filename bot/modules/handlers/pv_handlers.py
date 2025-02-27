@@ -44,7 +44,7 @@ class CallBackQueryHandlers(HandlerBase):
                     with Session(engine) as session:
                         user = session.query(User).filter_by(user_id=int(event.sender_id)).first()
                         stage = session.query(Stage).filter_by(id=user.stage).first()
-                        await event.edit(Strings.SELECT, buttons=InlineButtons.show_stages(1, False))
+                        await event.edit(Strings.SELECT, buttons=InlineButtons.show_stages(user_id=event.sender_id, step=1, admin_panel=False))
                     
                 case data if data.startswith(InlineButtonsData.START_STAGE):
 
@@ -84,7 +84,7 @@ class CallBackQueryHandlers(HandlerBase):
 
                         await event.edit(
                             Strings.select_stage(user.stage), 
-                            buttons=InlineButtons.show_stages(step=step, admin_panel=False)
+                            buttons=InlineButtons.show_stages(user_id=event.sender_id, step=step, admin_panel=False)
                         )
 
                 case data if data.startswith(InlineButtonsData.SHOW_STAGE_USER):
@@ -223,7 +223,7 @@ class CallBackQueryHandlers(HandlerBase):
 
                     await event.edit(
                         Strings.SELECT, 
-                        buttons=InlineButtons.show_stages(step=step, admin_panel=True)
+                        buttons=InlineButtons.show_stages(user_id=event.sender_id, step=step, admin_panel=True)
                     )
 
                 case data if data.startswith(InlineButtonsData.SHOW_STAGE_ADMIN):
