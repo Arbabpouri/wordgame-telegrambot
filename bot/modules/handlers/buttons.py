@@ -168,7 +168,6 @@ class InlineButtonString:
     next_stage = lambda stage: f"⏭ مرحله {stage}"
 
 
-
 class InlineButtons:
 
     BACK_TO_ADMIN = (
