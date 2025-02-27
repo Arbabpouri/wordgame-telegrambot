@@ -391,6 +391,8 @@ class NewMessageGetInformationGroupHandler(HandlerBase):
                             
                             if len(words_sayd) == len(i.stage.stage_words): # end game
 
+                                await info_message.delete()  # delete main game text
+
                                 for word in user_in_game.group_game.words_sayd:
                                     session.delete(word)
                                 
