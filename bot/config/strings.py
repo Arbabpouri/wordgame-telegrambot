@@ -246,16 +246,24 @@ class Strings:
 
         text = f"⚡ {len(users)} نفر برتر ربات\n"
 
-        for i, user in enumerate(users, 1):
+        users_info = []
+        
+        for user in users:
 
             try:
-
                 user_info = await client.get_entity(PeerUser(user.user_id))
-                point = user.balance + user.groups_point + user.stage
+                point = user.balance + user.stage + user.groups_point
                 mention = f"[{user_info.first_name}](https://t.me/{user_info.username})" if user_info.username else user_info.first_name
-                text += f"{i} ) {mention} ➡ {point} امتیاز 🍻\n"
-            
-            except: pass
+                users_info.append((point, mention))
+            except:
+                pass
+
+        users_info.sort(reverse=True, key=lambda x: x[0])
+
+        text = ""
+        for i, (point, mention) in enumerate(users_info, 1):
+            text += f"{i} ) {mention} ➡ {point} امتیاز 🍻\n"
+
 
         text += "\n\n💥 با تلاش هیچ چیز غیر ممکن نیست"
 

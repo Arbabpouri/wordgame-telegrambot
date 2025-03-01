@@ -387,8 +387,7 @@ class NewMessageHandlers(HandlerBase):
                     
                     with Session(engine) as session:
                         
-                        users = session.query(User).order_by(-User.balance, -User.groups_point, -User.stage).limit(20).all()
-
+                        users = session.query(User).order_by(-User.stage).order_by(-User.balance).order_by(-User.groups_point).limit(20).all()
                         await event.reply(await Strings.bests(users=users), link_preview=False)
         
         except Exception as e:
